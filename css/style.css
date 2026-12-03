@@ -1,0 +1,1241 @@
+:root{--ink:#e9ebff;--mute:#9aa0d8;--blue:#3d7bff;--violet:#8b4dff;--night:#07062a;--line:rgba(120,140,255,.35)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Outfit,system-ui,sans-serif;color:var(--ink);background:var(--night);min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;overflow:hidden;background:#070a24}
+.bg::before{content:"";position:absolute;inset:-3%;background:url(../assets/ui/game-bg.jpg) 60% 40%/cover no-repeat;animation:bgDrift 70s ease-in-out infinite alternate;will-change:transform}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,8,36,.8) 0%,rgba(6,8,36,.45) 42%,rgba(6,8,36,.06) 100%),linear-gradient(180deg,rgba(6,8,36,.4),rgba(6,8,36,0) 22%,rgba(6,8,36,0) 68%,rgba(6,8,36,.5))}
+@keyframes bgDrift{from{transform:scale(1.03) translate3d(-1.2%,0,0)}to{transform:scale(1.08) translate3d(1.2%,-1%,0)}}
+/* portrait screens (phones, tablets held upright) get a tall crop of the picture: castle + moon in the middle */
+@media (max-aspect-ratio:4/5){
+  .bg::before{background-image:url(../assets/ui/game-bg-m.jpg);background-position:50% 35%}
+  .bg::after{background:linear-gradient(180deg,rgba(6,8,36,.62) 0%,rgba(6,8,36,.4) 32%,rgba(6,8,36,.5) 68%,rgba(6,8,36,.82) 100%)}
+}
+/* floating lanterns (js/ambient.js) */
+.lanterns{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none}
+.ln{position:absolute;top:0;width:var(--w);opacity:0;will-change:transform,opacity;transform:translate3d(0,var(--rest),0);animation:lnRise var(--dur) linear var(--delay) infinite}
+.ln i{display:block;position:relative;animation:lnSway var(--sd) ease-in-out infinite alternate}
+.ln img{display:block;width:100%;height:auto;user-select:none}
+.ln b{position:absolute;left:50%;top:35%;width:230%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,170,70,.34) 0,rgba(255,130,40,.12) 38%,transparent 68%);animation:lnGlow var(--fl) ease-in-out infinite alternate}
+@keyframes lnRise{0%{transform:translate3d(0,calc(100vh + 40px),0);opacity:0}8%{opacity:var(--op)}90%{opacity:var(--op)}100%{transform:translate3d(0,-26vh,0);opacity:0}}
+@keyframes lnSway{from{transform:translateX(calc(var(--sway)*-1)) rotate(calc(var(--tilt)*-1))}to{transform:translateX(var(--sway)) rotate(var(--tilt))}}
+@keyframes lnGlow{from{opacity:.65;scale:.92}to{opacity:1;scale:1.06}}
+.lanterns.paused *{animation-play-state:paused!important}
+.lanterns.calm .ln{animation:none;opacity:var(--op)}
+.lanterns.calm .ln i,.lanterns.calm .ln b{animation:none}
+body.dojo .lanterns{display:none}   /* the dojo is an indoor room: no floating lanterns in there */
+@media (prefers-reduced-motion:reduce){.bg::before{animation:none}}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.top{display:flex;align-items:center;gap:2rem;padding:1rem 4vw;position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(7,6,42,.45)}
+.logo{font-family:'Permanent Marker',cursive;font-size:2rem;line-height:.9;background:linear-gradient(90deg,var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font:400 .6rem Outfit;letter-spacing:.5em;color:var(--blue);-webkit-text-fill-color:var(--blue)}
+nav{display:flex;gap:1.6rem;margin:0 auto}
+nav a{padding:.4rem 0;color:var(--mute);border-bottom:2px solid transparent;transition:.2s}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--ink);border-color:var(--violet)}
+.acct{display:flex;align-items:center;gap:.8rem}
+.pts{padding:.45rem .9rem;border:1px solid var(--line);border-radius:99px;font-weight:500}
+.pts span{color:#7fb0ff}
+.btn{font:500 1rem Outfit;color:var(--ink);background:rgba(20,30,110,.5);border:1.5px solid var(--blue);border-radius:99px;padding:.6rem 1.4rem;cursor:pointer;box-shadow:0 0 18px rgba(61,123,255,.35);transition:.2s;display:inline-block}
+.btn:hover{background:rgba(61,123,255,.35)}
+.btn.ghost{box-shadow:none;border-color:var(--line)}
+.btn[disabled]{opacity:.5;cursor:default}
+.hero{display:grid;grid-template-columns:minmax(300px,.8fr) 1.2fr;align-items:center;min-height:calc(100vh - 80px);padding:0 4vw;gap:2rem}
+.kicker{letter-spacing:.35em;font-size:.8rem;color:var(--mute);margin:0 0 1rem}
+.hero h1{font-family:'Permanent Marker',cursive;font-weight:400;font-size:clamp(3.4rem,8vw,6.5rem);line-height:1;margin:0;transform:skewX(-6deg);background:linear-gradient(90deg,#2f8bff,#9a50ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(80,100,255,.5))}
+.tag{letter-spacing:.3em;font-size:.85rem;font-style:italic;margin:1.2rem 0}
+.hero p.lead{color:var(--mute);max-width:36ch;line-height:1.6;margin:0 0 1.8rem}
+.cta{display:flex;gap:.8rem;flex-wrap:wrap}
+.strip{display:flex;gap:1rem;margin-top:2rem;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;background:rgba(10,12,60,.55);backdrop-filter:blur(6px);min-width:150px}
+.chip b{display:block;font-size:1.3rem;color:#8fb8ff}
+.chip span{font-size:.8rem;color:var(--mute)}
+.stage{position:relative;height:430px;--s:1}
+.card{position:absolute;left:50%;top:50%;width:190px;margin:-170px 0 0 -95px;padding:.6rem .6rem 0;background:linear-gradient(160deg,#cfd3ff,#8f96e8);border-radius:4px;box-shadow:0 0 28px rgba(80,100,255,.55);transition:transform 1.1s cubic-bezier(.65,0,.25,1),filter 1.1s,box-shadow .6s;cursor:pointer;color:#14164f;display:block}
+.card .art{height:210px;border-radius:2px;position:relative;overflow:hidden;background:radial-gradient(circle at 70% 25%,rgba(255,255,255,.75) 0 14%,transparent 15%),linear-gradient(180deg,hsl(var(--h) 70% 30%),hsl(calc(var(--h) + 40) 70% 12%))}
+.card .art::after{content:attr(data-icon);position:absolute;inset:auto 0 12px 0;text-align:center;font-size:3rem;filter:drop-shadow(0 0 10px #000)}
+.card .name{font:600 1.5rem/1.1 Caveat,cursive;text-align:center;padding:.5rem 0 .6rem;min-height:3.4rem}
+.card .soon{position:absolute;top:.9rem;left:.9rem;background:rgba(7,6,42,.7);color:#bcd;font-size:.65rem;padding:.15rem .5rem;border-radius:99px}
+.slot-0{transform:translateX(calc(-300px*var(--s))) rotate(-6deg) scale(.72);z-index:1;filter:brightness(.6)}
+.slot-1{transform:translateX(calc(-170px*var(--s))) rotate(-4deg) scale(.86);z-index:2;filter:brightness(.8)}
+.slot-2{transform:translateX(0) rotate(2deg) scale(1.12);z-index:5;box-shadow:0 0 45px rgba(110,130,255,.9)}
+.slot-3{transform:translateX(calc(170px*var(--s))) rotate(5deg) scale(.86);z-index:2;filter:brightness(.8)}
+.slot-4{transform:translateX(calc(300px*var(--s))) rotate(7deg) scale(.72);z-index:1;filter:brightness(.6)}
+.card.flash{box-shadow:0 0 60px #a67bff}
+.arrow{position:absolute;top:50%;z-index:9;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:1.5px solid var(--blue);background:rgba(7,6,42,.6);color:var(--ink);font-size:1.2rem;cursor:pointer}
+.arrow.l{left:0}.arrow.r{right:0}
+.dots{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.dots i{width:28px;height:3px;background:rgba(255,255,255,.25);border-radius:2px}
+.dots i.on{background:var(--violet)}
+.page{padding:3rem 4vw 5rem;max-width:1100px;margin:0 auto}
+.page h2{font-family:'Permanent Marker',cursive;font-weight:400;font-size:2.6rem;margin:0 0 .5rem}
+.muted{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.4rem;margin-top:2rem}
+.grid .card{position:relative;left:auto;top:auto;margin:0;width:auto;transform:rotate(-1.5deg);transition:transform .25s}
+.grid .card:nth-child(even){transform:rotate(1.5deg)}
+.grid .card:hover{transform:translateY(-6px) rotate(0)}
+.panel{border:1px solid var(--line);border-radius:18px;padding:1.6rem;background:rgba(10,12,60,.6);backdrop-filter:blur(8px);margin-top:1.5rem;max-width:560px}
+.panel h3{margin:0 0 .4rem;font-size:1.4rem}
+.big{font:400 3rem 'Permanent Marker';color:#8fb8ff}
+dialog{border:1px solid var(--blue);border-radius:18px;background:#0a0c3d;color:var(--ink);padding:1.6rem;width:min(92vw,380px);box-shadow:0 0 50px rgba(80,100,255,.5)}
+dialog::backdrop{background:rgba(3,3,25,.7)}
+dialog h2{margin:0;font-family:'Permanent Marker';font-weight:400}
+label{display:block;margin:1rem 0 0;color:var(--mute);font-size:.9rem}
+input{width:100%;margin-top:.3rem;padding:.7rem .9rem;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:inherit}
+.row{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.4rem}
+@media (max-width:900px){
+  .top{flex-wrap:wrap;gap:.6rem 1rem}
+  nav{order:3;width:100%;margin:0;overflow-x:auto;gap:1.2rem}
+  .hero{grid-template-columns:1fr;padding-top:2rem}
+  .stage{--s:.55;height:380px}
+  .card{width:160px;margin-left:-80px;margin-top:-150px}
+  .card .art{height:170px}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+
+/* shuriken points, avatars, banners */
+.shk{display:inline-flex;vertical-align:middle;margin-right:.4rem}
+.shk svg{width:1.1em;height:1.1em;filter:drop-shadow(0 0 4px rgba(220,20,50,.8));transition:transform .6s}
+.pts:hover .shk svg,.chip:hover .shk svg{transform:rotate(360deg)}
+.pts{display:inline-flex;align-items:center}
+.chip b .shk svg,.big .shk svg{width:.9em;height:.9em}
+.mini{width:38px;height:38px;border-radius:50%;overflow:hidden;border:2px solid var(--violet)}
+.mini svg,.av svg,.mini img,.av img{width:100%;height:100%;display:block;object-fit:cover}
+.av{border-radius:50%;overflow:hidden;background:#0a0c3d}
+.banner{position:relative;height:210px;border-radius:18px;border:1px solid var(--line);background-size:cover;background-position:center}
+.banner .bn-pop{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);position:absolute;right:7%;bottom:0;height:128%;width:auto;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+.me-head{position:relative;z-index:1;display:flex;align-items:flex-end;gap:1.2rem;margin:-60px 0 0 1.5rem;flex-wrap:wrap}
+.me-head .av{width:120px;height:120px;border:4px solid #0a0c3d;box-shadow:0 0 25px rgba(110,130,255,.7)}
+.me-head h2{margin:0}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1rem;margin:1rem 0 2.5rem}
+.item{border:1px solid var(--line);border-radius:14px;padding:.8rem;background:rgba(10,12,60,.6);text-align:center}
+.item .av{width:90px;height:90px;margin:0 auto .5rem}
+.item .bn{height:70px;border-radius:10px;margin-bottom:.5rem;background-size:cover;background-position:center}
+.item b{display:block;margin-bottom:.2rem}
+.item .price{font-size:.85rem;color:var(--mute);margin-bottom:.6rem;min-height:1.3em}
+.item .btn{padding:.4rem 1rem;font-size:.9rem;box-shadow:none}
+.item.eq{border-color:var(--violet);box-shadow:0 0 18px rgba(139,77,255,.45)}
+.page h3.sec{font-size:1.4rem;margin:2rem 0 0}
+.lb{list-style:none;padding:0;margin:1.5rem 0 0;max-width:640px}
+.lb li{display:flex;align-items:center;gap:1rem;padding:.7rem 1rem;border:1px solid var(--line);border-radius:14px;margin-bottom:.6rem;background:rgba(10,12,60,.6)}
+.lb .rk{width:1.8rem;font:1.3rem 'Permanent Marker';color:#8fb8ff}
+.lb .av{width:44px;height:44px}
+.lb .nm{flex:1}
+.lb li.me{border-color:var(--violet);box-shadow:0 0 18px rgba(139,77,255,.45)}
+.lb li:nth-child(1) .rk{color:#ffcf4a}
+
+/* profile page + card */
+.mini{display:flex;align-items:center;justify-content:center;color:var(--mute);background:rgba(20,30,110,.4)}
+.mini.active{border-color:#fff;box-shadow:0 0 14px rgba(139,77,255,.8)}
+.mini svg{width:100%;height:100%}
+.mini svg:not([role]){width:22px;height:22px}
+.avcol{display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.pc-medal{display:flex;flex-direction:column;align-items:center;font-size:.8rem;color:var(--ink);gap:.1rem}
+.medal{width:30px;height:40px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6))}
+.lbm .medal{width:20px;height:27px;display:block}
+.me-head{align-items:flex-start}
+.me-head .who{padding-top:3.6rem}
+.panel.edit{max-width:640px}
+textarea,select{width:100%;margin-top:.3rem;padding:.7rem .9rem;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;resize:vertical}
+select option{background:#0a0c3d}
+.small{font-size:.8rem;margin:.3rem 0 0}
+.lb li{cursor:pointer;transition:transform .2s,border-color .2s}
+.lb li:hover{transform:translateX(4px);border-color:var(--blue)}
+#pcardWrap{position:fixed;inset:0;z-index:60;display:flex;align-items:safe center;justify-content:flex-end;padding:0 4vw;overflow:auto}
+.pc-bd{position:fixed;inset:0;background:rgba(3,3,25,.55);animation:fade .4s both}
+.pcard{position:relative;width:min(400px,92vw);margin:calc(var(--pop) - 150px + 16px) 0 16px;--pop:min(300px,36vh);animation:pcIn .85s cubic-bezier(.2,.85,.25,1) both}
+.pc-top{position:relative;height:150px}
+.pc-ban{position:absolute;inset:0;border-radius:24px 24px 0 0;border:1px solid rgba(160,170,255,.5);border-bottom:0;background-size:cover;background-position:center;overflow:hidden}
+.pc-ban::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,6,42,0) 45%,rgba(7,6,42,.75) 100%),linear-gradient(105deg,transparent 40%,rgba(255,255,255,.22) 50%,transparent 60%);background-size:100% 100%,250% 100%;background-position:0 0,120% 0;background-repeat:no-repeat;animation:shineBg 1.4s .7s ease-out forwards}
+.pc-pop{position:absolute;bottom:0;left:50%;height:var(--pop);width:auto;max-width:none;transform:translateX(-50%);transform-origin:50% 100%;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(130,150,255,.35));animation:popUp .75s .35s cubic-bezier(.25,1.45,.45,1) both}
+.pc-x{position:absolute;top:.7rem;right:.7rem;z-index:3;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(7,6,42,.65);color:var(--ink);cursor:pointer}
+.pc-body{position:relative;display:flex;flex-direction:column;align-items:center;padding:.3rem 1.4rem 1.6rem;text-align:center;border:1px solid rgba(160,170,255,.5);border-top:0;border-radius:0 0 24px 24px;
+  background:linear-gradient(180deg,rgba(7,6,42,.96),rgba(10,12,60,.96));box-shadow:0 18px 60px rgba(100,110,255,.45)}
+.pc-body .pc-medal{animation:pop .6s .6s cubic-bezier(.3,1.5,.5,1) both;flex-direction:row;gap:.5rem;margin-top:.3rem}
+.pc-body .medal{width:26px;height:35px}
+.pc-body h3{font:400 2rem 'Permanent Marker',cursive;margin:.3rem 0 0;line-height:1.1}
+.pc-id{margin:.2rem 0 .5rem;color:#8fb8ff;font-size:.95rem;letter-spacing:.02em}
+.pc-desc{margin:0 0 1.1rem;color:#d4d8ff;line-height:1.5;max-width:30ch}
+.pc-stats{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;width:100%}
+.pc-stats div{border:1px solid var(--line);border-radius:14px;padding:.7rem;background:rgba(10,12,60,.7)}
+.pc-stats div>span{display:block;font-size:.75rem;color:var(--mute)}
+.pc-stats b{font-size:1.05rem}
+#pcardWrap.out .pcard{animation:cardOut .3s ease-in both}
+#pcardWrap.out .pc-bd{animation:fade .3s reverse both}
+@keyframes fade{from{opacity:0}}
+@keyframes pcIn{from{transform:translateX(120%) rotate(7deg) scale(.9);opacity:.2}55%{opacity:1}to{transform:none}}
+@keyframes popUp{from{transform:translateX(-50%) translateY(45%) scale(.6);opacity:0}to{transform:translateX(-50%)}}
+@keyframes cardOut{to{transform:translateX(120%) rotate(5deg);opacity:0}}
+@keyframes shineBg{to{background-position:0 0,-20% 0}}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+@media (max-width:900px){#pcardWrap{justify-content:center}.me-head .who{padding-top:0}}
+@media (prefers-reduced-motion:reduce){.pcard,.pc-bd,.pc-pop,.pc-body .pc-medal,.pc-ban::after{animation:none}}
+
+/* player search (leaderboard + header icon) */
+.psearch{display:flex;align-items:center;gap:.4rem;max-width:640px;margin:1.2rem 0 0;padding:.25rem .3rem .25rem 1rem;border:1px solid var(--line);border-radius:99px;background:rgba(10,12,60,.6);transition:border-color .2s,box-shadow .2s}
+.psearch:focus-within{border-color:var(--blue);box-shadow:0 0 18px rgba(80,120,255,.45)}
+.psearch input{margin:0;border:0;background:transparent;padding:.55rem .2rem;flex:1;min-width:0;outline:0}
+.psearch input::-webkit-search-cancel-button{filter:invert(1)}
+.psearch svg,.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.psearch>svg{color:var(--mute)}
+.psb{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,#3b6bff,#8b4dff)}
+.ico{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);color:var(--ink);background:rgba(20,30,110,.4);transition:border-color .2s,box-shadow .2s}
+.ico:hover,.ico.active{border-color:#fff;box-shadow:0 0 14px rgba(139,77,255,.8)}
+.lb .nm small{display:block;color:#8fb8ff;font-size:.78rem;margin-top:.1rem}
+.lb.res .rk{display:none}
+.lbmsg{max-width:640px;margin:1rem 0 0}
+.idmsg{min-height:1.2em;margin:.35rem 0 0;font-size:.8rem;color:var(--mute)}
+.idmsg.ok{color:#6fe3a0}.idmsg.bad{color:#ff8a8a}
+@media (max-width:640px){.ico{width:32px;height:32px}.ico svg{width:17px;height:17px}}
+
+/* games */
+[hidden]{display:none!important}
+.art.imgs{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:10px}
+.art.imgs::after{content:none}
+.art.imgs img{width:42%;max-height:44%;object-fit:contain;filter:drop-shadow(0 0 8px rgba(0,0,0,.6))}
+.art.imgs.n2 img{width:46%;max-height:70%}
+.art.imgs.n3 img{width:40%}
+.game-page{text-align:center}
+.game-page h2{margin-bottom:.4rem}
+.game-page p img{height:1.3em;vertical-align:middle;margin:0 .15em}
+.back{display:inline-block;color:var(--mute);margin-bottom:1rem}
+.back:hover{color:var(--ink)}
+.gstats{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin:1.2rem 0}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:.6rem;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#d3122f,#8b4dff);transition:width .5s}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(92vw,400px);margin:1.5rem auto}
+.cell{aspect-ratio:1;min-width:0;min-height:0;border-radius:16px;border:1.5px solid rgba(150,160,255,.45);background:rgba(120,130,255,.2);backdrop-filter:blur(6px);display:grid;place-items:center;cursor:pointer;padding:14%;transition:.2s}
+.cell:hover:not(:disabled){border-color:var(--blue);box-shadow:0 0 22px rgba(61,123,255,.5)}
+.cell:disabled{cursor:default}
+.cell img{width:100%;height:100%;object-fit:contain;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both;filter:drop-shadow(0 0 8px rgba(120,130,255,.6))}
+.cell.win{border-color:#ff4a6a;box-shadow:0 0 28px rgba(255,60,90,.7)}
+.cell.win img{animation:pulse .7s infinite alternate}
+.status{min-height:1.6em;font-size:1.15rem;margin:.6rem 0 1rem}
+.arena{display:flex;align-items:center;justify-content:center;gap:clamp(.8rem,4vw,2.5rem);margin:1.5rem 0 .5rem}
+.hand{width:clamp(110px,28vw,180px);height:clamp(110px,28vw,180px);overflow:hidden;border-radius:20px;border:1.5px solid rgba(150,160,255,.5);background:rgba(120,130,255,.22);backdrop-filter:blur(6px);display:grid;place-items:center;padding:12%;transition:.3s}
+.hand img{width:100%;height:100%;object-fit:contain;animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}
+.hand .q{font:3.5rem 'Permanent Marker',cursive;color:var(--mute)}
+.hand.shake{animation:shake .8s}
+.hand.won{border-color:#4cff9a;box-shadow:0 0 30px rgba(76,255,154,.55)}
+.hand.lost{opacity:.7}
+.vs{font:1.8rem 'Permanent Marker',cursive;color:#ff4a6a}
+.picks{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.pick{width:128px;border-radius:16px;border:1.5px solid rgba(150,160,255,.45);background:rgba(120,130,255,.2);color:var(--ink);padding:.8rem .6rem;cursor:pointer;font:inherit;transition:.2s}
+.pick img{width:70px;height:70px;object-fit:contain;display:block;margin:0 auto .4rem}
+.pick:hover:not(:disabled){transform:translateY(-4px);border-color:var(--violet);box-shadow:0 0 22px rgba(139,77,255,.6)}
+.pick:disabled{opacity:.5;cursor:default}
+.rules{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;color:var(--mute);font-size:.9rem;margin-top:1.8rem;align-items:center}
+.rules img{height:28px;width:auto}
+.ch-top,.ch-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.ch-top h3{margin:0}
+.reward{display:inline-flex;align-items:center;color:#ffb3bd;font-weight:500}
+.ch .bar{margin:.8rem 0}
+.ch-foot .btn{padding:.45rem 1.2rem}
+.toast{position:fixed;left:50%;top:96px;transform:translateX(-50%);padding:.6rem 1.3rem;border-radius:99px;background:rgba(10,12,60,.95);border:1px solid var(--violet);box-shadow:0 0 24px rgba(139,77,255,.6);z-index:70;display:flex;align-items:center;animation:toast 1.8s both}
+@keyframes shake{0%,100%{transform:translateY(0)}20%{transform:translateY(-18px) rotate(-4deg)}40%{transform:translateY(0)}60%{transform:translateY(-18px) rotate(4deg)}80%{transform:translateY(0)}}
+@keyframes pulse{to{transform:scale(1.12)}}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,20px)}15%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-14px)}}
+@media (prefers-reduced-motion:reduce){.hand.shake,.cell img,.hand img,.cell.win img,.toast{animation:none}}
+
+/* Ninja Ramen Rush */
+.pac-page{max-width:640px}
+.pac-hud{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin:0 0 1rem}
+.pac-hud .chip{min-width:110px;padding:.6rem .9rem}
+.pac-hud .chip b{min-height:1.6rem}
+#hLives img{height:24px;width:24px;object-fit:contain;margin:0 2px;vertical-align:middle}
+.castle{width:min(100%,532px);margin:0 auto}
+.roof{display:block;width:calc(100% + 24px);margin:0 -12px -4px;position:relative;z-index:2;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.pac-wrap{position:relative;width:100%}
+#pac{display:block;width:100%;height:auto;aspect-ratio:19/21;border-radius:0 0 14px 14px;border:3px solid #2a2b2f;border-top:0;box-shadow:0 0 30px rgba(0,0,0,.6);touch-action:none;background:#2c2d31}
+.pac-ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,5,30,.72);backdrop-filter:blur(2px);border-radius:0 0 14px 14px;text-align:center;padding:1rem}
+.pac-ov .go{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.pac-ov .go h3{font:400 1.8rem 'Permanent Marker',cursive;margin:.3rem 0 0}
+.pac-ov .go p{margin:0}
+.pac-ov .go>img{width:min(60%,240px);height:auto;animation:pop .6s cubic-bezier(.3,1.5,.5,1) both}
+.pac-ov .go .btn{margin-top:.8rem}
+.trio{display:flex;gap:.6rem;align-items:center}
+.trio img{height:84px;width:auto;object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,120,60,.5))}
+.dpad{display:none;grid-template-columns:repeat(3,64px);grid-template-areas:". up ." "left . right" ". down .";gap:8px;justify-content:center;margin:1rem auto}
+.dpad button{width:64px;height:64px;border-radius:16px;border:1.5px solid var(--blue);background:rgba(20,30,110,.55);color:var(--ink);font-size:1.4rem;touch-action:none}
+.dpad [data-d=up]{grid-area:up}.dpad [data-d=left]{grid-area:left}.dpad [data-d=right]{grid-area:right}.dpad [data-d=down]{grid-area:down}
+@media (pointer:coarse),(max-width:900px){.dpad{display:grid}}
+.art.imgs.n3 img{width:40%}
+.pac-page h2{margin-bottom:.2rem}
+.pac-page .gstats{margin:.6rem 0 .5rem;gap:.5rem}
+.pac-page .chip,.pac-hud .chip{padding:.35rem .7rem;min-width:96px;border-radius:12px}
+.pac-page .chip b{font-size:1.05rem}
+.pac-hud{margin:0 0 .7rem;gap:.5rem}
+.pac-page .bar{margin-top:.35rem}
+
+/* ---- levels ---- */
+.lnk{color:#8fb8ff;text-decoration:underline}
+.sec{font-weight:500;margin:1.8rem 0 .8rem}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;max-width:940px;margin:0 auto;text-align:left}
+.lvcard{display:block;border:1px solid var(--line);border-radius:16px;padding:1.1rem;background:rgba(10,12,60,.6);backdrop-filter:blur(6px);transition:.2s}
+.lvcard:hover{transform:translateY(-4px);border-color:var(--blue);box-shadow:0 0 24px rgba(61,123,255,.5)}
+.lvcard.done{border-color:#4cff9a;box-shadow:0 0 16px rgba(76,255,154,.25)}
+.lvtop{display:flex;justify-content:space-between;align-items:center}
+.lvtop b{font:400 1.5rem 'Permanent Marker',cursive}
+.tick{font-size:.75rem;color:#4cff9a;border:1px solid #4cff9a;border-radius:99px;padding:.1rem .5rem}
+.lvcard p{margin:.4rem 0;font-size:.9rem}
+.lvcard .goal{color:var(--ink)}
+.lvfoot{display:flex;justify-content:space-between;align-items:center;margin-top:.6rem;font-size:.85rem}
+.reward{display:inline-flex;align-items:center;color:#ffcf4a}
+.chip.cleared{border-color:#4cff9a}
+.themes{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
+.theme{display:flex;align-items:center;gap:.5rem;padding:.4rem .9rem .4rem .4rem;border-radius:99px;border:1.5px solid var(--line);background:rgba(10,12,60,.6);color:var(--ink);font:inherit;cursor:pointer;transition:.2s}
+.theme img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.theme:not(:has(img)){padding-left:.9rem}
+.theme.on{border-color:var(--violet);box-shadow:0 0 18px rgba(139,77,255,.55)}
+
+/* ---- memory match ---- */
+.mem-page{max-width:760px}
+.mem-hud{display:flex;justify-content:center;gap:.5rem;margin:.6rem 0 1rem}
+.mgrid{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:clamp(5px,1.4vw,10px);width:min(100%,calc(var(--cols)*118px));margin:0 auto}
+.mcard{aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;perspective:700px;min-width:0}
+.mi{position:relative;display:block;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.mcard.up .mi{transform:rotateY(180deg)}
+.mf{position:absolute;inset:0;border-radius:12px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1.5px solid rgba(150,160,255,.55);box-shadow:0 0 12px rgba(61,123,255,.3)}
+.mback{background:#0a0c3d url(../assets/img/mem/back.jpg) center/cover}
+.mfront{transform:rotateY(180deg);background:#070a2a}
+.mfront img{width:100%;height:100%;object-fit:cover;display:block}
+.mcard:not(.up):hover .mf.mback{border-color:var(--blue);box-shadow:0 0 22px rgba(61,123,255,.7)}
+.mcard.hit .mfront{border-color:#4cff9a;box-shadow:0 0 18px rgba(76,255,154,.65)}
+.mcard.hit{cursor:default}
+.mresult{margin-top:1rem}
+.mresult .stars{font-size:2.4rem;color:#ffcf4a;letter-spacing:.2em;text-shadow:0 0 14px rgba(255,200,60,.6)}
+.mresult .stars i{font-style:normal;color:rgba(255,255,255,.2);text-shadow:none}
+.mresult .row{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem}
+.pac-ov .go .row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:.8rem}
+.pac-ov .go .row .btn{margin-top:0}
+.art.imgs img[src*="/mem/"]{border-radius:10px;border:1.5px solid rgba(150,160,255,.6)}
+@media (prefers-reduced-motion:reduce){.mi{transition:none}}
+
+/* ================= Sliding puzzle ================= */
+.puz-page{max-width:760px}
+.ptop{display:flex;align-items:center;justify-content:center;gap:1rem}
+.ptop .back{margin:0}
+.ptop h2{margin:0;font-size:1.8rem}
+.puz-hud{display:flex;justify-content:center;gap:.4rem;flex-wrap:nowrap;margin:.5rem 0 .6rem}
+.puz-hud .chip{min-width:0;flex:1 1 0;max-width:170px}
+.pstage{position:relative;margin:0 auto;width:100%}
+.pboard{position:relative;margin:0 auto;border-radius:14px;overflow:hidden;border:2px solid rgba(150,160,255,.55);box-shadow:0 0 28px rgba(61,123,255,.45);background:#070a2a;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ptile{position:absolute;left:0;top:0;padding:0;border:0;cursor:pointer;transition:transform .16s ease;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);background-repeat:no-repeat;-webkit-tap-highlight-color:transparent}
+.ptile i{display:none;position:absolute;top:4px;left:4px;font:700 .8rem Outfit,sans-serif;font-style:normal;background:rgba(7,6,42,.78);color:#fff;border-radius:6px;padding:0 .4rem;line-height:1.4}
+.pboard.nums .ptile i{display:block}
+.pboard.peek::after{content:'';position:absolute;inset:0;z-index:5;background:var(--img) center/100% 100% no-repeat}
+.pboard.done .ptile{box-shadow:none}
+.pboard.done{box-shadow:0 0 34px rgba(76,255,154,.6);border-color:#4cff9a}
+.ptools{display:flex;gap:.5rem;justify-content:center;margin-top:.4rem}
+.ptools .btn{padding:.4rem 1rem;font-size:.9rem;box-shadow:none}
+.puzpick{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.pimg{width:62px;height:62px;border-radius:12px;overflow:hidden;border:2px solid var(--line);padding:0;background:none;cursor:pointer;transition:.2s}
+.pimg img{width:100%;height:100%;object-fit:cover;display:block}
+.pimg.on{border-color:var(--violet);box-shadow:0 0 18px rgba(139,77,255,.6)}
+/* result overlay sits on top of the board so the page never grows */
+.mover{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(5,5,30,.8);backdrop-filter:blur(3px);border-radius:12px}
+.mover:empty{display:none}
+.mover .mresult{margin:0}
+.mwrap{position:relative;margin:0 auto;width:min(100%,calc(var(--cols)*118px),calc((100vh - 365px)*var(--cols)/var(--rows)));width:min(100%,calc(var(--cols)*118px),calc((100dvh - 365px)*var(--cols)/var(--rows)));min-width:min(100%,240px)}
+.mgrid{width:100%!important}
+
+/* ================= Less scrolling: compact play pages ================= */
+.game-page.play{padding:.8rem 4vw 1rem}
+.play>.back{display:inline-block;margin:0 .9rem 0 0;vertical-align:middle}
+.play>h2{display:inline-block;margin:0;font-size:1.9rem;vertical-align:middle}
+.play .gstats{margin:.5rem 0;gap:.4rem;flex-wrap:nowrap;overflow-x:auto}
+.play .chip{padding:.3rem .65rem;min-width:0;border-radius:12px}
+.play .chip span{font-size:.72rem}
+.play .chip b{font-size:.98rem}
+.play .bar{margin-top:.25rem;height:4px}
+.play .status{margin:.5rem 0}
+.play .board{margin:.6rem auto;width:min(92vw,400px,calc(100vh - 360px));width:min(92vw,400px,calc(100dvh - 360px));min-width:210px}
+.play .arena{margin:.6rem 0}
+.play .hand{width:clamp(90px,24vw,160px);height:clamp(90px,24vw,160px)}
+.play .rules{margin-top:.8rem}
+.pac-page #pac{width:min(100%,calc((100vh - 380px)*19/21));width:min(100%,calc((100dvh - 380px)*19/21));min-width:250px;margin:0 auto}
+.pac-page .castle{width:min(100%,532px)}
+@media (max-height:820px),(max-width:480px){
+  .play>h2+p.muted,.puz-page .ptop+p.muted,.play>p.small{display:none}
+  .play .gstats .chip:nth-child(n+2){display:none}
+  .play .rules{display:none}
+}
+.play .gstats .chip:nth-child(n+2){}
+
+/* ================= Phones (Realme P4 ~ 412px, iPhone 16 = 393px wide) ================= */
+@media (max-width:480px){
+  html{-webkit-text-size-adjust:100%}
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  .top{position:static;padding:calc(env(safe-area-inset-top) + .45rem) max(4vw,env(safe-area-inset-right)) .35rem max(4vw,env(safe-area-inset-left));gap:.2rem .6rem}
+  .logo{font-size:1.5rem}
+  .logo small{font-size:.5rem}
+  nav{gap:1rem;font-size:.85rem}
+  nav a{padding:.2rem 0;white-space:nowrap}
+  .acct{margin-left:auto;gap:.5rem}
+  .pts{padding:.3rem .7rem;font-size:.9rem}
+  .mini{width:32px;height:32px}
+  .acct .btn{padding:.35rem .8rem;font-size:.82rem}
+  .page{padding:1rem 4vw calc(1.5rem + env(safe-area-inset-bottom))}
+  .page h2{font-size:2rem}
+  .game-page.play{padding:.4rem 3.5vw calc(.8rem + env(safe-area-inset-bottom))}
+  .play>h2,.ptop h2{font-size:1.5rem}
+  .play .muted{font-size:.85rem}
+  .play .gstats,.play .pac-hud{margin:.35rem 0}
+  .play .chip{padding:.25rem .5rem}
+  .play .chip b{font-size:.92rem}
+  .pac-hud .chip{min-width:0;flex:1 1 0}
+  .mem-hud .chip{flex:1 1 0}
+  .ptools .btn{padding:.4rem .8rem;font-size:.85rem}
+  .lvgrid{grid-template-columns:1fr 1fr;gap:.6rem}
+  .lvcard{padding:.8rem}
+  .lvtop b{font-size:1.2rem}
+  .pick{width:30vw;max-width:112px;padding:.5rem .3rem}
+  .pick img{width:52px;height:52px}
+  .dpad{grid-template-columns:repeat(3,54px);gap:6px;margin:.5rem auto 0}
+  .dpad button{width:54px;height:54px}
+  .pac-page #pac{width:min(100%,calc((100dvh - 495px)*19/21));min-width:230px}
+  .roof{margin-bottom:-6px}
+  .lb li{gap:.6rem;padding:.55rem .7rem}
+  .panel{padding:1.1rem}
+  dialog{width:min(94vw,380px)}
+  .toast{top:calc(env(safe-area-inset-top) + 70px)}
+}
+/* very short screens (landscape phones) */
+@media (max-height:480px){
+  .top{position:static}
+  .play .board{width:min(92vw,400px,calc(100dvh - 150px));min-width:150px}
+}
+@media (hover:none){.lvcard:hover,.pick:hover:not(:disabled),.lb li:hover{transform:none}}
+
+/* compact HUD rows */
+@media (max-height:820px),(max-width:480px){
+  .play .pac-hud{flex-wrap:nowrap;gap:.3rem;margin:.3rem 0 .4rem}
+  .play .pac-hud .chip{flex:1 1 0;min-width:0;padding:.2rem .35rem;text-align:center}
+  .play .pac-hud .chip span{white-space:nowrap;font-size:.66rem}
+  .play .pac-hud .chip b{min-height:0;font-size:.9rem;line-height:1.35}
+  .play #hLives img{height:15px;width:15px;margin:0 1px}
+  .play #hLives{white-space:nowrap}
+  .play .gstats .chip{flex:1 0 auto}
+  .play .gstats .chip:first-child{width:100%}
+  .pac-page .roof{margin-bottom:-6px}
+}
+
+/* =====================================================================
+   Card thumbnails (new)
+   ===================================================================== */
+.card .art.thumb{height:250px;padding:0;background:#14164f}
+.card .art.thumb::after{content:none}
+.card .art.thumb img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+@media (max-width:900px){.card .art.thumb{height:200px}}
+
+/* =====================================================================
+   Entry transition: blue light -> black -> fire -> dojo
+   ===================================================================== */
+/* "Entering KKM Dojo" fire screen (one simple stage; the flames are drawn on a canvas by js/dojo.js) */
+#gate{position:fixed;inset:0;z-index:200;overflow:hidden;opacity:0;transition:opacity .35s;
+  background:radial-gradient(ellipse 90% 70% at 50% 110%,#8a2000 0,#3a0b00 42%,#0a0200 80%,#050100 100%)}
+#gate.on{opacity:1}
+#gate.off{opacity:0;transition:opacity .7s;pointer-events:none}
+#gate canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.g-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;text-align:center;padding:1rem;pointer-events:none;animation:gIn .7s .15s cubic-bezier(.2,.8,.2,1) both}
+.g-copy p{margin:0;font:600 clamp(1rem,2.8vw,1.7rem) Outfit,sans-serif;letter-spacing:.55em;padding-left:.55em;color:#ffe2c0;text-shadow:0 0 16px rgba(255,120,20,.95),0 2px 0 #4a1200}
+.g-copy b{font:400 clamp(3.6rem,13vw,9rem)/1 'Permanent Marker',cursive;transform:skewX(-6deg);background:linear-gradient(180deg,#fffbe8 0,#ffd28a 45%,#ff7a2a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(255,110,20,.85)) drop-shadow(0 4px 0 rgba(60,10,0,.8))}
+@keyframes gIn{from{opacity:0;transform:scale(.92) translateY(10px)}}
+
+/* =====================================================================
+   THE GAME DOJO: every #/game/... route
+   ===================================================================== */
+body.dojo{--ink:#fff1d6;--mute:#d9c398;--line:rgba(214,160,90,.55);--blue:#e8a24a;--violet:#ff7a3a;--night:#1a0f08}
+body.dojo .bg{background:#1a0f08}
+body.dojo .bg::before{inset:0;background:url(../assets/ui/dojo.jpg) 50% 45%/cover no-repeat;animation:none}
+body.dojo .bg::after{background:linear-gradient(rgba(12,6,3,.18),rgba(12,6,3,.3))}
+body.dojo .top{background:rgba(26,14,6,.62);border-bottom:1px solid rgba(214,160,90,.3)}
+body.dojo .logo{background:linear-gradient(90deg,#ffb454,#ff6a3a);-webkit-background-clip:text;background-clip:text}
+body.dojo .logo small{color:#e8a24a;-webkit-text-fill-color:#e8a24a}
+body.dojo .btn{background:rgba(70,40,18,.78);box-shadow:0 0 16px rgba(232,162,74,.3)}
+body.dojo .btn:hover{background:rgba(232,162,74,.4)}
+body.dojo .btn.ghost{box-shadow:none}
+body.dojo .pts span{color:#ffd27a}
+body.dojo .lnk,body.dojo .chip b{color:#ffd27a}
+body.dojo #view{padding-top:3.4rem}
+/* the dojo title lives in #dojoUI, so the plain headings are hidden */
+body.dojo .game-page>h2,body.dojo .ptop h2,body.dojo .play>h2{display:none}
+
+#dojoUI{position:absolute;left:0;right:0;top:0;height:0;z-index:15;pointer-events:none}
+#dojoUI>*{pointer-events:auto}
+.dojo-title{position:absolute;left:2.2vw;top:calc(var(--hdr,68px) + 12px);margin:0;font:800 italic clamp(1.05rem,2.5vw,2rem)/1.1 Outfit,sans-serif;letter-spacing:.03em;color:#8ccbff;text-shadow:0 0 14px rgba(80,170,255,.85),0 2px 0 #0a2a55;pointer-events:none;max-width:70vw}
+.isign{position:absolute;left:max(2.2vw,12px);top:calc(var(--hdr,68px) + 68px);width:236px}
+#dojoUI.fresh .isign{animation:signIn .8s .35s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes signIn{from{transform:translateY(-30px) rotate(-4deg);opacity:0}}
+.iplank{position:relative;display:flex;justify-content:center;align-items:center;gap:.5rem;width:100%;padding:.85rem .6rem;cursor:pointer;
+  font:800 italic 1.12rem Outfit,sans-serif;letter-spacing:.04em;color:#ffe3a6;text-shadow:0 2px 0 #3b2412,0 0 10px rgba(255,190,90,.5);
+  background:repeating-linear-gradient(92deg,rgba(0,0,0,.0) 0 7px,rgba(0,0,0,.12) 7px 8px),linear-gradient(#8e5c2c,#6b4423 60%,#5a381b);
+  border:3px solid #3b2412;border-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,160,.35);transition:filter .2s,transform .2s}
+.iplank:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.iplank i{font-style:normal;transition:transform .35s;display:inline-block}
+#dojoUI.open .iplank i{transform:rotate(180deg)}
+.iplank::before,.iplank::after{content:"";position:absolute;top:50%;width:8px;height:8px;border-radius:50%;background:#2a170a;box-shadow:inset 0 1px 0 #6b4423;transform:translateY(-50%)}
+.iplank::before{left:8px}.iplank::after{right:8px}
+.iscroll{position:absolute;top:100%;left:8px;right:8px;display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.3,.8,.3,1);filter:drop-shadow(0 12px 18px rgba(0,0,0,.6))}
+#dojoUI.open .iscroll{grid-template-rows:1fr}
+.ipaper{min-height:0;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#f6e8c0,#e2c88e 70%,#cfae6e);color:#3a2410;border-radius:0 0 8px 8px;
+  box-shadow:inset 0 0 26px rgba(120,80,30,.55)}
+#dojoUI.open .ipaper{border:5px solid #6b4423;border-top:0}
+.pin{padding:.9rem 1rem 1.1rem;text-align:left}
+.pin h3{margin:0 0 .5rem;font:400 1.35rem 'Permanent Marker',cursive;color:#5a2a0c;border-bottom:1.5px dashed rgba(90,50,20,.45);padding-bottom:.35rem}
+.pin ol{margin:0;padding-left:1.15rem;font-size:.93rem;line-height:1.45}
+.pin li{margin:.35rem 0}
+.pin b{color:#7a2410}
+.isig{margin:.7rem 0 0;text-align:right;font:400 1rem 'Permanent Marker',cursive;color:rgba(90,40,10,.7)}
+
+/* wide screens: keep the game clear of the sign */
+@media (min-width:1000px){body.dojo #view{padding-left:270px;padding-right:20px}}
+/* narrow screens: see the "responsive" section at the end of this file (instructions become a bottom sheet) */
+
+/* ---------- dojo styling of the game widgets ---------- */
+body.dojo .chip{background:rgba(44,26,12,.82);border-color:#8a5a2b;color:#fff1d6;box-shadow:inset 0 0 0 1px rgba(255,210,140,.12)}
+body.dojo .chip.cleared{border-color:#e8b640}
+body.dojo .bar{background:rgba(255,230,180,.16)}
+body.dojo .bar i{background:linear-gradient(90deg,#ff7a3a,#ffd27a)}
+body.dojo .lvcard,body.dojo .item,body.dojo .panel{background:rgba(52,30,14,.82);border-color:#8a5a2b}
+body.dojo .lvcard:hover{border-color:#ffb454;box-shadow:0 0 24px rgba(255,170,70,.45)}
+body.dojo .lvcard.done{border-color:#e8b640;box-shadow:0 0 16px rgba(232,182,64,.3)}
+body.dojo .tick{color:#ffd27a;border-color:#ffd27a}
+body.dojo .reward{color:#ffd27a}
+body.dojo .theme{background:rgba(52,30,14,.82)}
+body.dojo .pimg.on,body.dojo .theme.on{border-color:#ffb454;box-shadow:0 0 18px rgba(255,170,70,.6)}
+body.dojo .status{color:#fff1d6;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+body.dojo .game-page p.muted,body.dojo .game-page .back,body.dojo .game-page .sec{text-shadow:0 2px 6px rgba(0,0,0,.85)}
+body.dojo .sec{color:#fff1d6}
+
+/* Tic Tac Toe: parchment board in a glowing wooden frame */
+body.dojo .board{padding:14px;gap:8px;border-radius:8px;background:linear-gradient(135deg,#7a4e26,#4e2f14);border:4px solid #3b2412;
+  box-shadow:0 0 0 2px rgba(120,200,255,.55),0 0 34px rgba(80,170,255,.7),inset 0 0 18px rgba(0,0,0,.45)}
+body.dojo .cell{border-radius:4px;border:2px solid rgba(70,40,16,.55);backdrop-filter:none;background:radial-gradient(ellipse at 30% 25%,#f6e8c0,#dcc088 80%)}
+body.dojo .cell:hover:not(:disabled){border-color:#3a7bd5;box-shadow:0 0 18px rgba(90,170,255,.8)}
+body.dojo .cell img{filter:drop-shadow(0 2px 3px rgba(60,30,10,.55))}
+body.dojo .cell.win{border-color:#d3122f;box-shadow:0 0 22px rgba(255,60,60,.8)}
+
+/* Rock Paper Scissors: scroll tiles + plank buttons */
+body.dojo .hand{background:radial-gradient(ellipse at 30% 25%,#f6e8c0,#dcc088 85%);border:4px solid #5a381b;border-radius:8px;backdrop-filter:none;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+body.dojo .hand .q{color:#7a5430}
+body.dojo .hand.won{border-color:#4cff9a}
+body.dojo .vs{color:#ff7a3a;text-shadow:0 0 12px rgba(255,120,40,.7)}
+body.dojo .pick{background:repeating-linear-gradient(92deg,rgba(0,0,0,0) 0 7px,rgba(0,0,0,.12) 7px 8px),linear-gradient(#8e5c2c,#5a381b);border:3px solid #3b2412;border-radius:6px;color:#ffe3a6;font-weight:600;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+body.dojo .pick:hover:not(:disabled){border-color:#ffb454;box-shadow:0 0 22px rgba(255,170,70,.65)}
+
+/* Memory Match: wooden tiles with shuriken / sakura (like the mock-up) */
+body.dojo .mwrap{padding:12px;border-radius:8px;background:linear-gradient(135deg,#6e4524,#46280f);border:4px solid #3b2412;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+body.dojo .mgrid{gap:clamp(5px,1.2vw,9px)}
+body.dojo .mf{border-radius:6px;border:2px solid #3b2412;box-shadow:inset 0 0 0 2px rgba(255,210,140,.28),0 2px 6px rgba(0,0,0,.5)}
+body.dojo .mback{background-color:#9a6a38;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='translate(50 50)'%3E%3Cpath fill='%232b3340' stroke='%238d99ab' stroke-width='2.5' d='M0-40L9-10L40 0L9 10L0 40L-9 10L-40 0L-9-10Z'/%3E%3Ccircle r='9' fill='%234a5668' stroke='%239aa7ba' stroke-width='2'/%3E%3Ccircle r='3.5' fill='%23171c25'/%3E%3C/g%3E%3C/svg%3E"),repeating-linear-gradient(92deg,rgba(0,0,0,0) 0 8px,rgba(0,0,0,.1) 8px 9px),linear-gradient(#a8763f,#7a4e26);background-size:62% auto,auto,auto;background-position:center;background-repeat:no-repeat,repeat,no-repeat}
+body.dojo .mcard:nth-child(even) .mback{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='34' fill='%23b36a55' stroke='%23e8a898' stroke-width='3'/%3E%3Cg fill='%23ffd9d2' stroke='%239a4b3c' stroke-width='1.2'%3E%3Cpath id='p' d='M50 50C38 40 40 22 50 18C60 22 62 40 50 50Z'/%3E%3Cuse href='%23p' transform='rotate(72 50 50)'/%3E%3Cuse href='%23p' transform='rotate(144 50 50)'/%3E%3Cuse href='%23p' transform='rotate(216 50 50)'/%3E%3Cuse href='%23p' transform='rotate(288 50 50)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='4' fill='%23e8b640'/%3E%3C/svg%3E"),repeating-linear-gradient(92deg,rgba(0,0,0,0) 0 8px,rgba(0,0,0,.1) 8px 9px),linear-gradient(#a8763f,#7a4e26)}
+body.dojo .mcard:not(.up):hover .mf.mback{border-color:#ffb454;box-shadow:0 0 20px rgba(255,170,70,.75)}
+body.dojo .mcard.hit .mfront{border-color:#4cff9a}
+body.dojo .mover{border-radius:6px;background:rgba(20,10,4,.82)}
+
+/* Sliding puzzle + Ninja Ramen Rush frames */
+body.dojo .pboard{border:6px solid #5a381b;border-radius:6px;box-shadow:0 0 0 2px #3b2412,0 10px 26px rgba(0,0,0,.55)}
+body.dojo .pboard.done{border-color:#4cff9a}
+body.dojo .ptile{box-shadow:inset 0 0 0 1px rgba(255,235,190,.4)}
+body.dojo #pac{border-color:#2a2b2f;box-shadow:0 0 30px rgba(0,0,0,.6)}
+body.dojo .pac-ov{background:rgba(20,10,4,.78)}
+body.dojo .dpad button{background:rgba(70,40,18,.85);border-color:#e8a24a}
+
+/* =====================================================================
+   v3: left GAME STATS panel + bigger games (desktop)
+   ===================================================================== */
+.dcol{position:absolute;left:max(2.2vw,12px);top:calc(var(--hdr,68px) + 68px);width:236px;display:flex;flex-direction:column;gap:14px}
+.dcol .isign{position:relative;left:auto;top:auto;width:100%}
+.dplank{padding:.6rem;text-align:center;font:800 italic 1.02rem Outfit,sans-serif;letter-spacing:.05em;color:#ffe3a6;text-shadow:0 2px 0 #3b2412;
+  background:repeating-linear-gradient(92deg,rgba(0,0,0,0) 0 7px,rgba(0,0,0,.12) 7px 8px),linear-gradient(#8e5c2c,#6b4423 60%,#5a381b);
+  border:3px solid #3b2412;border-radius:4px 4px 0 0;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.dstats{padding:.7rem .7rem .8rem;background:linear-gradient(rgba(36,20,9,.9),rgba(30,17,7,.92));border:3px solid #3b2412;border-top:0;border-radius:0 0 6px 6px;box-shadow:0 10px 20px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,210,140,.14)}
+.dstats .back{display:block;text-align:center;margin:0 0 .5rem;padding:.4rem;border:1px solid #8a5a2b;border-radius:6px;background:rgba(0,0,0,.28);color:#ffe3a6}
+.dstats .back:hover{border-color:#ffb454;color:#fff}
+.dstats p.muted{margin:.1rem 0 .55rem;font-size:.85rem;text-align:center;line-height:1.35}
+.dstats .gstats,.dstats .pac-hud{display:flex;flex-direction:column;align-items:stretch;gap:.45rem;margin:0 0 .45rem;flex-wrap:nowrap;overflow:visible}
+.dstats .chip{width:100%;min-width:0;max-width:none;flex:none;display:block;text-align:center;padding:.4rem .6rem;border-radius:10px}
+.dstats .chip span{font-size:.74rem}
+.dstats .chip b{font-size:1.02rem;min-height:0}
+.dstats #hLives img{height:20px;width:20px}
+.dstats .gstats .chip:nth-child(n){display:block}
+.dstats .bar{height:5px}
+.dstats .small{font-size:.78rem}
+
+@media (min-width:1000px){
+  body.dojo .play>p.muted,body.dojo .pac-page p.small,body.dojo .puz-page .ptop{display:none}
+  body.dojo .game-page.play{padding-top:.2rem;padding-bottom:.6rem}
+  body.dojo .play .board{width:min(92vw,calc(100dvh - 215px),600px)}
+  body.dojo .play .arena{margin:.4rem 0}
+  body.dojo .play .hand{width:clamp(120px,calc(100dvh - 450px),250px);height:clamp(120px,calc(100dvh - 450px),250px)}
+  body.dojo .pick{width:150px}
+  body.dojo .pick img{width:84px;height:84px}
+  body.dojo .mem-page,body.dojo .puz-page{max-width:980px}
+  body.dojo .mwrap{width:min(100%,calc(var(--cols)*160px),calc((100dvh - 215px)*var(--cols)/var(--rows)))}
+  body.dojo .pac-page{max-width:900px}
+  body.dojo .pac-page .castle{width:min(100%,720px)}
+  body.dojo .pac-page #pac{width:min(100%,calc((100dvh - 175px)*.82));min-width:300px}
+}
+@media (max-width:999px){.dcol{position:static}.dstatwrap{display:none}}
+.dstats .pac-hud{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.dstats .pac-hud .chip:last-child:nth-child(odd){grid-column:1/-1}
+.dstats .pac-hud .chip{padding:.3rem .4rem}
+.dstats .gstats .chip{padding:.3rem .5rem}
+.dstats .gstats{gap:.35rem}
+.dstats .chip b{font-size:.98rem}
+.dstats .back{padding:.3rem;margin-bottom:.4rem}
+.dstats p.muted{margin:0 0 .4rem}
+.dstats p.muted.small{display:none}
+
+/* ===== online multiplayer ===== */
+.mp-panel{margin:1.2rem 0 1.8rem}
+.mp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.6rem}
+.mp-head h3{margin:0}
+.mp-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.mp-ctl select{margin:0;width:auto;padding:.5rem .8rem}
+.mp-list{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.5rem}
+.mp-list li{display:flex;align-items:center;gap:.8rem;padding:.5rem .8rem;border:1px solid var(--line);border-radius:14px;background:rgba(10,12,60,.55)}
+.mp-list .av,.mp-pop .av,.mm-pl .av{flex:none;width:42px;height:42px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:#0a0c3d}
+.mp-list .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-list .nm small,.mp-pop small,.mm-pl small{display:block;color:#8fb8ff;font-size:.78rem}
+.mp-chip{font-size:.75rem;padding:.2rem .6rem;border-radius:99px;border:1px solid var(--line)}
+.mp-chip.available{color:#6fe3a0;border-color:rgba(111,227,160,.5)}
+.mp-chip.playing{color:#ffd27a;border-color:rgba(255,210,122,.5)}
+.mp-empty,.mp-conn{margin:.6rem 0 0}
+.mp-conn{display:flex;align-items:center;gap:.6rem}
+.spin{display:inline-block;flex:none;width:14px;height:14px;border-radius:50%;border:2px solid rgba(160,170,255,.35);border-top-color:#8fb8ff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#mpPops{position:fixed;top:84px;right:16px;z-index:95;display:grid;gap:.6rem;width:min(340px,calc(100vw - 32px))}
+.mp-pop{position:relative;overflow:hidden;padding:.9rem .9rem 1.1rem;border-radius:16px;border:1px solid var(--violet);background:rgba(10,12,60,.97);box-shadow:0 0 28px rgba(139,77,255,.55);animation:pcIn .5s cubic-bezier(.2,.85,.25,1) both}
+.mp-pop-top{display:flex;gap:.7rem;align-items:center;line-height:1.35}
+.mp-pop-btns{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.7rem}
+.mp-pop-btns .btn{padding:.45rem 1rem}
+.mp-bar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,#3b6bff,#8b4dff);transform-origin:left;animation:barOut linear forwards}
+@keyframes barOut{to{transform:scaleX(0)}}
+.mp-modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:1rem;background:rgba(3,3,25,.7);overflow:auto}
+.mp-modal.solid{background:radial-gradient(circle at 50% 20%,#14145a,#05051f 70%)}
+.mp-card{width:min(460px,100%);padding:1.4rem;border-radius:20px;border:1px solid var(--line);background:rgba(10,12,60,.98);box-shadow:0 0 40px rgba(100,110,255,.4)}
+.mp-card h3{margin:0 0 .5rem}
+.mp-linkrow{display:flex;gap:.5rem;margin:1rem 0}
+.mp-linkrow input{margin:0;flex:1;min-width:0}
+.mp-card .row{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem}
+.mm-wrap{width:min(460px,100%);text-align:center}
+.mm-top{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-bottom:.4rem}
+.mm-pl{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.7rem .4rem;border-radius:16px;border:1px solid var(--line);background:rgba(10,12,60,.6);transition:.25s}
+.mm-pl.turn{border-color:#8fb8ff;box-shadow:0 0 22px rgba(80,120,255,.6)}
+.mm-pl.off{opacity:.55}
+.mm-pl b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-sym{position:absolute;top:.4rem;right:.5rem;width:24px;height:24px}
+.mm-sym img{width:100%;height:100%;object-fit:contain}
+.mm-vs{font:400 1rem 'Permanent Marker',cursive;color:var(--mute)}
+.mm-title{margin:.3rem 0 0}
+.mm-board{width:min(92vw,380px,calc(100dvh - 380px));min-width:210px;margin:.8rem auto}
+.mm-actions{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.status.good{color:#6fe3a0}
+@media (max-width:640px){#mpPops{top:70px;right:8px}}
+
+/* ----- online games: rock paper scissors, memory, sliding puzzle ----- */
+.mp-modal.solid{display:flex}
+.mp-modal.solid>.mm-wrap{margin:auto}
+.mp-blurb{margin:.1rem 0 .4rem}
+.mm-body{margin:.2rem 0}
+.mm-badge{font-size:.8rem;color:#ffd27a;letter-spacing:.12em;margin-top:.1rem}
+.mm-sub{margin:.5rem 0 0;color:var(--mute);font-size:.95rem}
+.mm-wrap .arena{margin:.5rem 0 .3rem;gap:clamp(.6rem,3vw,1.6rem)}
+.mm-wrap .hand{width:clamp(88px,26vw,140px);height:clamp(88px,26vw,140px);padding:10%}
+.mm-wrap .hand .q{font-size:2.8rem}
+.mm-wrap .hand .q.lock{color:#6fe3a0}
+.mm-wrap .arena p.muted{margin:.3rem 0 0;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-wrap .picks{gap:.6rem;margin-top:.4rem}
+.mm-wrap .pick{width:clamp(84px,27vw,124px);padding:.5rem .3rem}
+.mm-wrap .pick img{width:clamp(40px,11vw,58px);height:clamp(40px,11vw,58px)}
+.mm-wrap .pick.chosen{border-color:#6fe3a0;box-shadow:0 0 20px rgba(111,227,160,.55);opacity:1}
+.mm-wrap .status{min-height:3.2em;margin:.5rem 0;font-size:1.05rem}
+.mwrap.mm-mem{width:min(100%,calc(var(--cols)*92px),calc((100dvh - 340px)*var(--cols)/var(--rows)));min-width:min(100%,240px);margin:.6rem auto}
+.mm-mem .mgrid.wait .mcard:not(.up){cursor:default}
+.mm-mem .mgrid.wait .mcard:not(.up):hover .mf.mback{border-color:rgba(150,160,255,.55);box-shadow:0 0 12px rgba(61,123,255,.3)}
+.mcard.mine .mfront{border-color:#4cff9a;box-shadow:0 0 18px rgba(76,255,154,.65)}
+.mcard.theirs .mfront{border-color:#ffb454;box-shadow:0 0 18px rgba(255,180,84,.65)}
+.mcard.hit{cursor:default}
+.pz-info{display:flex;justify-content:center;flex-wrap:wrap;gap:.2rem 1rem;margin:.5rem 0;font-size:.95rem;color:var(--mute)}
+.pz-info b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pz-cd{position:absolute;inset:0;z-index:6;display:none;place-items:center;font:5.5rem 'Permanent Marker',cursive;color:#fff;text-shadow:0 0 26px rgba(90,130,255,.95);background:rgba(5,5,30,.5);pointer-events:none}
+.pz-cd.on{display:grid}
+.pz-cd.go{color:#6fe3a0;text-shadow:0 0 26px rgba(80,255,160,.9);background:rgba(5,5,30,.2)}
+@media (prefers-reduced-motion:reduce){.pz-cd{transition:none}}
+
+
+/* =====================================================================
+   v4 RESPONSIVE LAYER  (phones, landscape phones, tablets, laptops, big monitors)
+   Breakpoints used:  <=380 small phone | <=480 phone | <=640 large phone | <=999 tablet / instructions sheet
+                      >=1000 desktop layout (left GAME STATS panel) | >=1600 large monitor | landscape + height<=520 phone sideways
+   ===================================================================== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+nav{scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.hero{min-height:calc(100vh - 80px);min-height:calc(100dvh - var(--hdr,80px))}
+.page{max-width:min(1240px,100%)}
+
+/* ----- multiplayer panel: alive instead of static ----- */
+.mp-panel{max-width:780px;border-color:rgba(255,196,120,.38);animation:mpGlow 5s ease-in-out infinite alternate}
+@keyframes mpGlow{from{box-shadow:0 0 0 rgba(255,150,60,0)}to{box-shadow:0 0 36px rgba(255,150,60,.2)}}
+.mp-list li{transition:transform .2s,border-color .2s,background .2s}
+.mp-list li:hover{border-color:rgba(255,196,120,.6);background:rgba(40,28,76,.62)}
+.mp-chip.available::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:.4rem;vertical-align:1px;background:#6fe3a0;box-shadow:0 0 8px #6fe3a0;animation:blip 1.8s ease-in-out infinite}
+@keyframes blip{50%{opacity:.3;transform:scale(.7)}}
+.mp-modal.solid{background:radial-gradient(circle at 50% 12%,rgba(24,24,104,.78),rgba(5,5,31,.9) 72%);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+@media (prefers-reduced-motion:reduce){.mp-panel,.mp-chip.available::before{animation:none}}
+
+/* ----- instructions: sign on the left (desktop) / bottom sheet (tablet + phone) ----- */
+.ibd{display:none}
+@media (max-width:999px){
+  .dcol{position:static}
+  .dstatwrap{display:none}
+  .dojo-title{top:calc(var(--hdr,64px) + 8px);left:max(4vw,12px);max-width:92vw;font-size:clamp(.9rem,3.8vw,1.4rem)}
+  body.dojo #view{padding-top:2.7rem}
+  body.dojo{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  /* the old rule .dcol .isign{position:relative} used to win here, which is why the sign landed on top of the header on phones */
+  .dcol .isign{position:fixed;top:auto;left:max(10px,env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));width:auto;z-index:42}
+  .iplank{padding:.65rem 1.7rem;font-size:.98rem;min-height:44px}
+  .dcol .iscroll{position:fixed;left:0;right:0;top:auto;bottom:0;display:block;grid-template-rows:none;transform:translateY(110%);visibility:hidden;
+    transition:transform .45s cubic-bezier(.3,.8,.3,1),visibility 0s .45s;filter:drop-shadow(0 -10px 24px rgba(0,0,0,.6));z-index:41}
+  #dojoUI.open .iscroll{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.3,.8,.3,1),visibility 0s}
+  .ipaper{border-radius:20px 20px 0 0;max-height:min(70vh,560px);max-height:min(70dvh,560px);overflow:auto;overscroll-behavior:contain}
+  #dojoUI.open .ipaper{border:5px solid #6b4423;border-bottom:0}
+  .pin{max-height:none;padding:1rem 1.3rem calc(4.8rem + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+  .pin ol{font-size:1rem;line-height:1.55}
+  .ibd{display:block;position:fixed;inset:0;z-index:40;background:rgba(8,4,2,.55);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+  #dojoUI.open .ibd{opacity:1;visibility:visible;transition:opacity .3s}
+}
+@media (prefers-reduced-motion:reduce){.dcol .iscroll,.ibd{transition:none!important}}
+
+/* ----- Ninja Ramen Rush: the board size is set by js/pacman.js (fit); these rules only lay out the rest ----- */
+.pac-page #pac{width:100%!important;min-width:0!important;height:auto}
+.pac-page .castle{margin-left:auto;margin-right:auto}
+.pac-hud .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:999px){
+  .pac-page .dpad{display:grid}
+}
+
+/* ---- large phone / small tablet portrait ---- */
+@media (max-width:640px){
+  .hero{min-height:0;padding:1.4rem 4vw 2.6rem;gap:1rem}
+  .hero h1{font-size:clamp(3rem,17vw,4.6rem)}
+  .hero p.lead{max-width:none}
+  .strip .chip{flex:1 1 140px;min-width:0}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;margin-top:1.2rem}
+  .grid .card{padding:.4rem .4rem 0}
+  .grid .card .art.thumb{height:132px}
+  .grid .card .name{font-size:1.15rem;min-height:2.6rem;padding:.35rem 0}
+  .grid .card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - .45rem)}
+  .page h2{font-size:2.1rem}
+  .panel{max-width:none}
+  .ch-top,.ch-foot{flex-wrap:wrap}
+  .banner{height:150px;border-radius:14px}
+  .me-head{margin:-44px 0 0 .6rem;gap:.8rem}
+  .me-head .av{width:92px;height:92px}
+  .shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+  .item .av{width:72px;height:72px}
+  .lb .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* multiplayer */
+  .mp-head{flex-direction:column;align-items:stretch}
+  .mp-ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5rem}
+  .mp-ctl select{width:100%}
+  .mp-ctl .btn{grid-column:1/-1}
+  .mp-list li{flex-wrap:wrap;gap:.5rem .7rem}
+  .mp-list .nm{flex:1 1 40%}
+  .mp-list li .btn{flex:1 1 100%}
+  #mpPops{left:8px;right:8px;width:auto;top:calc(var(--hdr,60px) + 6px)}
+  .mp-card{padding:1.1rem}
+  .mp-linkrow{flex-wrap:wrap}
+  .mp-linkrow input{flex:1 1 100%}
+  .mp-linkrow .btn{flex:1}
+  .mm-wrap .status{font-size:1rem}
+  /* games */
+  .lvgrid{grid-template-columns:1fr 1fr}
+  .pac-page{padding-left:3vw;padding-right:3vw}
+  .pac-page .pac-hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem}
+  .pac-page .pac-hud .chip{min-width:0}
+  .pac-page .pac-hud .chip span{font-size:.62rem}
+  .pac-page .dpad{grid-template-columns:repeat(3,58px);grid-template-areas:". up ." "left down right";gap:6px;margin:.4rem auto 0}
+  .pac-page .dpad button{width:58px;height:58px}
+  .pac-page .dpad [data-d=down]{grid-area:down}
+  .pac-page>a.back{margin-bottom:.2rem}
+  .pac-page>p.muted{margin:.2rem 0}
+  .pac-page .gstats{margin:.3rem 0}
+}
+@media (max-width:380px){
+  .stage{--s:.48;height:350px}
+  .card{width:148px;margin-left:-74px}
+  .card .art{height:150px}
+  .card .art.thumb{height:170px}
+  .logo{font-size:1.35rem}
+  .acct .btn{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pac-page .dpad{grid-template-columns:repeat(3,52px)}
+  .pac-page .dpad button{width:52px;height:52px}
+}
+
+/* ---- tablets (portrait, 641-999) ---- */
+@media (min-width:641px) and (max-width:999px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pac-page .dpad{grid-template-columns:repeat(3,64px);grid-template-areas:". up ." "left down right";gap:8px}
+  .pac-page .dpad [data-d=down]{grid-area:down}
+}
+
+/* ---- phone held sideways: slim header, board left, controls right ---- */
+@media (orientation:landscape) and (max-height:520px){
+  .top{position:static;flex-wrap:nowrap;gap:.7rem;padding:calc(env(safe-area-inset-top) + .3rem) max(3vw,env(safe-area-inset-right)) .3rem max(3vw,env(safe-area-inset-left))}
+  .logo{font-size:1.25rem}.logo small{display:none}
+  nav{order:0;width:auto;margin:0 auto;gap:1rem;font-size:.82rem;overflow:visible}
+  .acct{gap:.4rem}.pts{padding:.2rem .6rem;font-size:.85rem}
+  .mini,.ico{width:30px;height:30px}.acct .btn{padding:.25rem .8rem;font-size:.8rem}
+  .hero{min-height:0;padding:1rem 4vw 1.6rem}
+  .stage{height:310px}
+  .page{padding-top:1rem}
+  body.dojo .dojo-title{display:none}
+  body.dojo #view{padding-top:.4rem}
+  body.dojo{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+  .iplank{min-height:40px;padding:.4rem 1.5rem;font-size:.88rem}
+  .ipaper{max-height:78vh;max-height:78dvh}
+  .pac-page{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:1rem;align-items:start;align-content:start;max-width:none}
+  .pac-page>*{grid-column:2;min-width:0}
+  .pac-page>.castle{grid-column:1;grid-row:1/span 8}
+  .pac-page .pac-hud{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pac-page .dpad{grid-template-columns:repeat(3,50px);gap:5px;margin:.3rem auto 0}
+  .pac-page .dpad button{width:50px;height:50px;border-radius:12px}
+  .play .gstats .chip:first-child{width:100%}
+  .mm-top{margin-bottom:0}
+  .mm-title{display:none}
+  .mm-board{width:min(60vw,calc(100dvh - 170px));min-width:150px;margin:.4rem auto}
+  .mm-wrap .hand{width:clamp(70px,18vw,100px);height:clamp(70px,18vw,100px)}
+  .mm-wrap .pick img{width:36px;height:36px}
+  .mm-wrap .status{min-height:0;margin:.3rem 0}
+}
+
+/* ---- laptops with short screens (e.g. 1366x768 with browser bars) ---- */
+@media (min-width:1000px) and (max-height:760px){
+  .hero{min-height:0;padding-top:1.5rem;padding-bottom:2rem}
+  .stage{height:380px}
+  .dstats{padding:.5rem .55rem .6rem}
+  .dstats .chip{padding:.25rem .45rem}
+  .dstats .chip b{font-size:.92rem}
+  .dstats p.muted{font-size:.78rem}
+  .dplank{padding:.4rem;font-size:.92rem}
+  .iplank{padding:.6rem .5rem;font-size:1rem}
+  .dcol{gap:10px}
+  body.dojo .play .board{width:min(92vw,calc(100dvh - 190px),520px)}
+}
+
+/* ---- touch devices with a wide screen (iPad / Android tablet landscape): d-pad floats at the right so the board keeps the height ---- */
+@media (min-width:1000px) and (pointer:coarse){
+  .pac-page .dpad{position:fixed;right:max(3vw,env(safe-area-inset-right));bottom:max(4vh,env(safe-area-inset-bottom));margin:0;z-index:12;grid-template-areas:". up ." "left down right"}
+  .pac-page .dpad [data-d=down]{grid-area:down}
+}
+
+/* ---- big monitors ---- */
+@media (min-width:1600px){
+  .hero{max-width:1700px;margin:0 auto}
+  .stage{--s:1.22;height:560px}
+  .card{width:230px;margin:-205px 0 0 -115px}
+  .card .art.thumb{height:300px}
+  .card .name{font-size:1.8rem}
+  .page{max-width:1240px}
+  .dojo-title{font-size:2.1rem;left:2.6vw}
+  .dcol,.isign{width:290px}
+  body.dojo #view{padding-left:340px;padding-right:30px}
+  .dstats .chip{padding:.5rem .7rem}
+  .dstats .chip b{font-size:1.15rem}
+  .dstats .chip span,.dstats p.muted{font-size:.88rem}
+  .iplank,.dplank{font-size:1.2rem}
+  .pin ol{font-size:1.02rem}
+}
+@media (min-width:2200px){
+  html{font-size:112%}
+  .dcol,.isign{width:330px}
+  body.dojo #view{padding-left:390px}
+}
+
+/* ---- very short windows on desktop (browser with many toolbars) ---- */
+@media (min-width:1000px) and (max-height:600px){
+  body.dojo .dojo-title{font-size:1rem;top:calc(var(--hdr,68px) + 2px)}
+  .dcol,.isign{top:calc(var(--hdr,68px) + 36px)}
+}
+
+/* ---- fixes found while testing on real phone sizes ---- */
+.hero{overflow-x:clip}                       /* side cards of the carousel no longer make the page pan sideways */
+.page,.game-page{overflow-x:clip}
+/* Ramen Rush overlay text scales with the board instead of the screen (works for a 190px board up to a 780px one) */
+.castle{container-type:inline-size}
+.pac-ov{padding:.5rem}
+.pac-ov .trio img{height:clamp(34px,15cqw,84px)}
+.pac-ov .go h3{font-size:clamp(1.05rem,6.2cqw,1.8rem)}
+.pac-ov .go p{font-size:clamp(.7rem,3.3cqw,1rem);line-height:1.35}
+.pac-ov .go>img{width:min(46cqw,240px)}
+.pac-ov .go .btn{padding:clamp(.35rem,1.8cqw,.6rem) clamp(.9rem,5cqw,1.4rem);font-size:clamp(.8rem,3.6cqw,1rem);margin-top:clamp(.3rem,2cqw,.8rem)}
+.pac-ov .go{max-width:100%}
+/* short phones: the decorative title and the goal chips make way for the board (goal is on the level screen) */
+@media (max-width:640px) and (max-height:760px){
+  body.dojo .dojo-title{display:none}
+  body.dojo #view{padding-top:.4rem}
+  .pac-page .gstats{display:none}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .dcol .isign{left:auto;right:max(10px,env(safe-area-inset-right))}      /* sign moves to the right so it never covers the board */
+  body.dojo{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+  .pac-page .dpad{justify-self:start;margin-left:0}
+  .pac-page .chip{padding:.2rem .45rem}
+  .pac-page .chip b{font-size:.9rem}
+  .pac-page>p.muted,.pac-page>a.back{font-size:.85rem;margin:.1rem 0;text-align:left}
+}
+/* multiplayer match screen on a phone held sideways: everything has to fit in ~390px of height */
+@media (orientation:landscape) and (max-height:520px){
+  .mp-modal{padding:.5rem}
+  .mm-wrap{width:min(560px,100%)}
+  .mm-pl{flex-direction:row;justify-content:flex-start;gap:.5rem;padding:.3rem .6rem;text-align:left;border-radius:12px}
+  .mm-pl .av{width:30px;height:30px}
+  .mm-pl small,.mm-badge{display:none}
+  .mm-sym{top:.25rem;right:.4rem;width:18px;height:18px}
+  .mm-board{width:min(60vw,calc(100dvh - 150px));gap:6px}
+  .mm-sub{margin:.2rem 0 0;font-size:.85rem}
+  .mm-wrap .arena{margin:.2rem 0}
+  .mm-wrap .hand{width:clamp(56px,14vw,76px);height:clamp(56px,14vw,76px)}
+  .mm-wrap .hand .q{font-size:2rem}
+  .mm-wrap .arena p.muted{margin:.1rem 0 0;font-size:.8rem}
+  .mm-wrap .pick{width:auto;min-width:84px;padding:.3rem .5rem;display:inline-flex;align-items:center;gap:.4rem}
+  .mm-wrap .pick img{width:26px;height:26px;margin:0}
+  .mm-wrap .picks{margin-top:.2rem}
+  .mm-actions .btn{padding:.35rem 1rem;font-size:.9rem}
+  .mwrap.mm-mem{width:min(100%,calc((100dvh - 150px)*var(--cols)/var(--rows)));margin:.3rem auto}
+}
+
+/* =====================================================================
+   HOKAGE ASCENT (2048 with ninja ranks): single player + online race
+   Board size is set by hkFit() in js/hokage.js; everything inside scales with the board (container units).
+   ===================================================================== */
+.hk-page{max-width:760px}
+.hk-stage{position:relative;margin:0 auto;width:fit-content;max-width:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+.hk-board{position:relative;margin:0 auto;width:min(92vw,420px);aspect-ratio:1;container-type:inline-size;touch-action:none;
+  background:rgba(10,10,46,.78);border:2px solid rgba(255,196,120,.38);border-radius:clamp(10px,3vw,20px);box-shadow:0 12px 40px rgba(0,0,0,.45),0 0 34px rgba(255,150,60,.12)}
+.hk-cells,.hk-tiles{position:absolute;inset:1.2%}
+.hk-cells{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}
+.hk-cells i{margin:4%;border-radius:12%;background:rgba(255,255,255,.07)}
+.hk-t{position:absolute;left:0;top:0;width:25%;height:25%;transform:translate(calc(var(--x)*100%),calc(var(--y)*100%));transition:transform .12s ease-out;will-change:transform}
+.hk-t>i{position:absolute;inset:4%;border-radius:12%;display:grid;place-content:center;text-align:center;line-height:1;color:#fff;
+  background:linear-gradient(150deg,var(--a,#4a5da8),var(--b,#3a4a8a));box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.35)}
+.hk-t b{font:800 9.4cqw/1 Outfit,Inter,system-ui,sans-serif;display:block;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.hk-t small{display:block;margin-top:1.2cqw;font:700 2.5cqw/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.92;white-space:nowrap}
+.hk-t[data-v="128"] b,.hk-t[data-v="256"] b,.hk-t[data-v="512"] b{font-size:8cqw}
+.hk-t[data-v="1024"] b,.hk-t[data-v="2048"] b,.hk-t[data-v="4096"] b{font-size:6.6cqw}
+.hk-t[data-v="2"]{--a:#4d62b0;--b:#36467f}
+.hk-t[data-v="4"]{--a:#5f78d0;--b:#3f55a6}
+.hk-t[data-v="8"]{--a:#8070e6;--b:#5b4cc0}
+.hk-t[data-v="16"]{--a:#a65ee0;--b:#7d3fb8}
+.hk-t[data-v="32"]{--a:#d45cc0;--b:#a63e92}
+.hk-t[data-v="64"]{--a:#ee5a86;--b:#c63a62}
+.hk-t[data-v="128"]{--a:#f87a4a;--b:#d9532a}
+.hk-t[data-v="256"]{--a:#fb9a36;--b:#e0731a}
+.hk-t[data-v="512"]{--a:#fcc03a;--b:#ea9a16;color:#3b1d06}
+.hk-t[data-v="1024"]{--a:#fde05c;--b:#f5b92a;color:#3b1d06}
+.hk-t[data-v="2048"]{--a:#fff1a8;--b:#ffcb45;color:#3b1d06}
+.hk-t[data-v="4096"]{--a:#ffffff;--b:#ffd978;color:#3b1d06}
+.hk-t[data-v="512"]>i,.hk-t[data-v="1024"]>i,.hk-t[data-v="2048"]>i,.hk-t[data-v="4096"]>i{color:#3b1d06}
+.hk-t[data-v="512"] b,.hk-t[data-v="1024"] b,.hk-t[data-v="2048"] b,.hk-t[data-v="4096"] b{text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.hk-t[data-v="256"]>i,.hk-t[data-v="512"]>i{box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 0 18px rgba(255,170,60,.55)}
+.hk-t[data-v="1024"]>i,.hk-t[data-v="2048"]>i,.hk-t[data-v="4096"]>i{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 0 26px rgba(255,214,90,.85);animation:hkShine 2.4s ease-in-out infinite alternate}
+.hk-t.new>i{animation:hkNew .2s ease-out .1s both}
+.hk-t.pop>i{animation:hkPop .22s ease-out}
+@keyframes hkNew{from{transform:scale(.25);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes hkPop{0%{transform:scale(1)}45%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes hkShine{from{filter:brightness(1)}to{filter:brightness(1.12)}}
+.hk-hint{text-align:center;margin:.5rem 0 0}
+.hk-big{font:800 clamp(3rem,18vw,5.4rem)/1 Outfit,Inter,system-ui,sans-serif;color:#ffd978;text-shadow:0 0 26px rgba(255,190,80,.75)}
+.hk-big.sad{color:#cfd3ff;text-shadow:0 0 18px rgba(120,140,255,.5)}
+.hk-cap{font-size:1.15rem;margin:.2rem 0 .1rem}
+.hk-stage .mover{border-radius:clamp(10px,3vw,20px)}
+.hk-stage .pz-cd{border-radius:clamp(10px,3vw,20px);font-size:clamp(3rem,16vw,5.5rem)}
+.hk-hud .chip{min-width:0}
+body.dojo .hk-board{background:rgba(32,17,8,.84);border-color:rgba(232,182,102,.55);box-shadow:0 10px 36px rgba(0,0,0,.6),0 0 30px rgba(255,160,60,.15)}
+body.dojo .hk-cells i{background:rgba(255,236,196,.08)}
+@media (prefers-reduced-motion:reduce){.hk-t{transition:none}.hk-t.new>i,.hk-t.pop>i,.hk-t>i{animation:none!important}}
+
+/* Hokage Ascent in the shared Ramen Rush phone / landscape / desktop layouts */
+@media (max-width:640px){ .hk-page .ptop h2{display:none} }
+@media (orientation:landscape) and (max-height:520px){
+  .pac-page>.hk-stage{grid-column:1;grid-row:1/span 8}
+  .hk-page .ptools{justify-content:flex-start}
+  .hk-page .hk-big{font-size:3rem}
+}
+.mm-wrap .hk-stage{margin-top:.3rem}
+.mm-wrap .hk-hint{font-size:.8rem}
+@media (min-width:1600px){
+  .hero h1{font-size:clamp(5.5rem,6vw,8rem)}
+  .hero p.lead{font-size:1.2rem;max-width:44ch}
+  .hero .kicker,.hero .tag{font-size:.95rem}
+  .strip .chip{padding:1rem 1.3rem}
+}
+
+/* ---- Hokage Ascent v3.1: anime character tiles + timer ---- */
+.hk-t>i{overflow:hidden}
+.hk-t>i img{position:absolute;left:8%;right:8%;top:11%;bottom:21%;width:84%;height:68%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));pointer-events:none;-webkit-user-drag:none}
+.hk-t b{position:absolute;left:5%;top:4%;font:800 4.7cqw/1 Outfit,Inter,system-ui,sans-serif;padding:.7cqw 1.7cqw;border-radius:999px;background:rgba(10,8,34,.62);color:#fff;text-shadow:none}
+.hk-t[data-v="128"] b,.hk-t[data-v="256"] b,.hk-t[data-v="512"] b{font-size:4.5cqw}
+.hk-t[data-v="1024"] b,.hk-t[data-v="2048"] b,.hk-t[data-v="4096"] b{font-size:4.1cqw}
+.hk-t[data-v="512"] b,.hk-t[data-v="1024"] b,.hk-t[data-v="2048"] b,.hk-t[data-v="4096"] b{background:rgba(10,8,34,.7);color:#ffe9a8;text-shadow:none}
+.hk-t small{position:absolute;left:0;right:0;bottom:4%;margin:0;font-size:2.7cqw;text-shadow:0 1px 2px rgba(0,0,0,.5);color:#fff}
+.hk-t[data-v="512"] small,.hk-t[data-v="1024"] small,.hk-t[data-v="2048"] small,.hk-t[data-v="4096"] small{color:#3b1d06;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.hk-t[data-v="2048"]>i img,.hk-t[data-v="4096"]>i img{filter:drop-shadow(0 0 10px rgba(255,214,90,.9))}
+/* countdown bar + timer chip */
+.hk-tbar{height:7px;margin:0 auto 8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.hk-tbar i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#ffb347,#ffd978);transition:transform .25s linear}
+.hk-tbar.low i{background:linear-gradient(90deg,#ff5a5a,#ff8a5a);animation:hkBlink .7s ease-in-out infinite alternate}
+@keyframes hkBlink{to{opacity:.55}}
+.chip.low b,.hk-time.low b{color:#ff7a7a;animation:hkBlink .7s ease-in-out infinite alternate}
+.hk-mpinfo{gap:.5rem 1.1rem}
+.hk-time b{font-size:1.15em;font-variant-numeric:tabular-nums}
+.hk-lead{text-align:center;font-weight:700;margin:.1rem 0 .4rem;min-height:1.4em;color:#cfd3ff}
+.hk-lead.up{color:#7dffb0}.hk-lead.down{color:#ff9a8a}
+@media (prefers-reduced-motion:reduce){.hk-tbar i{transition:none}.hk-tbar.low i,.chip.low b,.hk-time.low b{animation:none}}
+
+/* ===== CHALLENGES PAGE: misty temple background + game cards ===== */
+body.chal-bg .bg::before{background:url(../assets/ui/challenge-bg.jpg) 50% 35%/cover no-repeat;filter:saturate(1.08) contrast(1.04)}
+body.chal-bg .bg::after{background:linear-gradient(180deg,rgba(8,14,34,.38) 0%,rgba(8,14,34,.12) 30%,rgba(8,14,34,.45) 70%,rgba(8,14,34,.86) 100%)}
+@media (max-aspect-ratio:4/5){body.chal-bg .bg::before{background-position:50% 30%}}
+.page.chal{max-width:min(1180px,100%)}
+.chal-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.8rem;padding-bottom:1.2rem;border-bottom:1px solid rgba(255,255,255,.18)}
+.chal-hero h2{text-shadow:0 3px 18px rgba(0,0,0,.7)}
+.chal-hero .muted{color:#cfd8f2;text-shadow:0 2px 8px rgba(0,0,0,.8);margin:0;max-width:46ch}
+.chal-stats{display:flex;gap:.8rem}
+.chal-stats>div{display:flex;flex-direction:column;align-items:center;min-width:112px;padding:.6rem 1rem;border-radius:14px;background:rgba(10,16,40,.62);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2)}
+.chal-stats b{font:400 1.7rem 'Permanent Marker',cursive;color:#fff;display:flex;align-items:center;gap:.3rem}
+.chal-stats .shk svg{width:.85em;height:.85em}
+.chal-stats span{font-size:.8rem;color:#b9c4e6}
+.chal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.3rem}
+.cq{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:rgba(12,18,44,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);box-shadow:0 14px 34px rgba(0,0,0,.45);transition:transform .25s,box-shadow .25s,border-color .25s}
+.cq:hover{transform:translateY(-5px);border-color:rgba(255,120,100,.7);box-shadow:0 20px 40px rgba(0,0,0,.55),0 0 26px rgba(214,60,50,.35)}
+.cq-art{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-bottom:3px solid #c8362b;background:#14164f}
+.cq-art img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;transition:transform .5s}
+.cq:hover .cq-art img{transform:scale(1.06)}
+.cq-art::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(180deg,transparent,rgba(8,12,30,.85));pointer-events:none}
+.cq-game{position:absolute;left:.8rem;bottom:.55rem;z-index:1;font:600 1.25rem/1 Caveat,cursive;color:#fff;text-shadow:0 2px 8px #000}
+.cq-seal{position:absolute;right:.7rem;top:.7rem;z-index:1;padding:.2rem .55rem;border-radius:6px;background:#c8362b;color:#fff;font:400 .85rem 'Permanent Marker',cursive;transform:rotate(6deg);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.cq-body{padding:1rem 1.1rem 1.1rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
+.cq-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem}
+.cq-head h3{margin:0;font-size:1.25rem}
+.cq .reward{color:#ffd27a;white-space:nowrap}
+.cq-text{margin:0;color:#c3cbe8;font-size:.95rem;line-height:1.4;flex:1}
+.cq .bar{margin:.35rem 0 .2rem;height:7px}
+.cq .bar i{background:linear-gradient(90deg,#c8362b,#ff9a5a)}
+.cq-foot{display:flex;justify-content:space-between;align-items:center;gap:.8rem}
+.cq-count{font-size:.85rem;color:#aab4d8;font-variant-numeric:tabular-nums}
+.cq .btn{padding:.4rem 1.2rem}
+.btn.go{background:#c8362b;border-color:#ff7a66;box-shadow:0 0 18px rgba(214,60,50,.5)}
+.cq.ready{border-color:#ffd27a;box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 26px rgba(255,210,122,.4)}
+.cq.claimed{opacity:.78}
+.cq.claimed .cq-art img{filter:grayscale(.55)}
+.cq-bonus{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;flex-wrap:wrap;margin-top:1.4rem;padding:1.1rem 1.4rem;border-radius:16px;background:linear-gradient(100deg,rgba(150,32,30,.78),rgba(12,18,44,.78) 65%);backdrop-filter:blur(10px);border:1px solid rgba(255,140,110,.55)}
+.cq-bonus h3{margin:0 0 .2rem;font-size:1.35rem}
+.cq-bonus .muted{margin:0;color:#e6d3d0}
+.cq-bonus .reward{font-size:1.3rem;color:#ffd27a;margin-left:auto}
+.cq-bonus.ready{box-shadow:0 0 30px rgba(255,210,122,.4)}
+@media (max-width:980px){.chal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){
+  .chal-grid{grid-template-columns:1fr;gap:1rem}
+  .chal-stats{width:100%}.chal-stats>div{flex:1;min-width:0}
+  .cq{flex-direction:row}
+  .cq-art{width:40%;aspect-ratio:auto;border-bottom:0;border-right:3px solid #c8362b;flex:none}
+  .cq-art::after{display:none}.cq-game{display:none}
+  .cq-body{padding:.8rem}
+  .cq-head h3{font-size:1.05rem}
+  .cq-foot{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){.cq,.cq-art img{transition:none}.cq:hover{transform:none}.cq:hover .cq-art img{transform:none}}
+
+/* =====================================================================
+   ONLINE MATCH SCREEN v2: bigger boards + a real background per game
+   mp.js sets --bw / --bh (the room left for the board) and data-game on #mpMatch.
+   ===================================================================== */
+.mp-modal.solid{background:#05051f;-webkit-backdrop-filter:none;backdrop-filter:none;padding:.8rem;--mpbg:url(../assets/ui/kkm-bg-hd.jpg)}
+.mp-modal.solid[data-game="memory-match"],.mp-modal.solid[data-game="sliding-puzzle"]{--mpbg:url(../assets/ui/moon-bg-hd.jpg)}
+.mp-modal.solid[data-game="hokage-ascent"]{--mpbg:url(../assets/ui/dojo.jpg)}
+.mp-modal.solid::before{content:"";position:fixed;inset:-3%;z-index:-3;background:var(--mpbg) 50% 40%/cover no-repeat;animation:mpDrift 45s ease-in-out infinite alternate}
+.mp-modal.solid::after{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 45%,rgba(4,5,30,.1),rgba(4,5,30,.72) 100%),linear-gradient(rgba(4,5,30,.38),rgba(4,5,30,.5))}
+.mp-modal.solid[data-game="hokage-ascent"]::after{background:radial-gradient(ellipse at 50% 45%,rgba(12,6,3,.05),rgba(12,6,3,.7) 100%),linear-gradient(rgba(12,6,3,.3),rgba(12,6,3,.42))}
+@keyframes mpDrift{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.06) translate3d(-1.2%,.8%,0)}}
+.mp-petals{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(ellipse 7px 4px at 12% 18%,rgba(255,205,228,.9) 55%,transparent 62%),radial-gradient(ellipse 5px 3px at 64% 42%,rgba(255,190,220,.8) 55%,transparent 62%),radial-gradient(ellipse 6px 4px at 38% 76%,rgba(255,220,238,.85) 55%,transparent 62%),radial-gradient(ellipse 5px 3px at 86% 88%,rgba(255,200,225,.8) 55%,transparent 62%),
+  radial-gradient(ellipse 4px 3px at 25% 55%,rgba(255,215,235,.7) 55%,transparent 62%),radial-gradient(ellipse 6px 4px at 78% 12%,rgba(255,195,222,.8) 55%,transparent 62%);
+  background-size:520px 520px,520px 520px,520px 520px,520px 520px,380px 380px,380px 380px;animation:mpPetal 28s linear infinite}
+@keyframes mpPetal{to{background-position:-140px 520px,-140px 520px,-140px 520px,-140px 520px,100px 380px,100px 380px}}
+@media (prefers-reduced-motion:reduce){.mp-modal.solid::before,.mp-petals{animation:none}}
+
+/* the card: fills the screen height so the board can use everything that is left */
+.mp-modal.solid>.mm-wrap.mm-fill{width:min(760px,100%);height:100%;margin:0 auto;display:flex;flex-direction:column;padding:.7rem .9rem;border-radius:22px;
+  background:rgba(5,7,38,.5);border:1px solid rgba(170,185,255,.24);box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.04);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.mm-fill .mm-body{flex:1 1 0;min-height:0;margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:auto;overflow-x:hidden}
+.mp-modal[data-game="hokage-ascent"] .mm-body,.mp-modal[data-game="sliding-puzzle"] .mm-body{overflow:visible;justify-content:flex-start}
+.mm-fill .mm-body>*{max-width:100%}
+.mm-fill .mm-title{margin:.2rem 0 .1rem;font-size:1.05rem}
+.mm-fill .status{min-height:2.4em;margin:.3rem 0;font-size:1.02rem}
+.mm-fill .mm-actions{flex:none}
+.mm-fill .mm-top{flex:none;margin-bottom:.2rem}
+/* compact player cards: avatar on the left, name + id on the right */
+.mm-fill .mm-pl{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"av b" "av s";column-gap:.6rem;row-gap:0;align-items:center;justify-items:start;padding:.4rem .7rem;text-align:left;background:rgba(10,12,60,.55)}
+.mm-fill .mm-pl .av{grid-area:av;width:38px;height:38px}
+.mm-fill .mm-pl b{grid-area:b}
+.mm-fill .mm-pl small{grid-area:s}
+.mm-fill .mm-pl .mm-badge{grid-column:1/-1;justify-self:center;margin-top:.15rem}
+.mm-fill .mm-pl .mm-sym{top:.3rem;right:.4rem;width:20px;height:20px}
+/* each board takes the room it is given */
+.mm-fill .mm-board{width:min(100%,calc(var(--bh,420px) - 1.2rem),600px);margin:.4rem auto}
+.mm-fill .mwrap.mm-mem{width:min(100%,calc(var(--cols)*120px),calc((var(--bh,420px) - 1.2rem)*var(--cols)/var(--rows)));min-width:0;margin:.4rem auto}
+.mm-fill .hk-stage{margin-top:.3rem}
+@media (max-height:700px){.mm-fill .mm-title{display:none}}
+@media (max-width:640px){
+  .mp-modal.solid{padding:.4rem}
+  .mp-modal.solid>.mm-wrap.mm-fill{padding:.5rem .55rem;border-radius:18px}
+  .mm-fill .mm-pl{padding:.3rem .5rem;column-gap:.45rem}
+  .mm-fill .mm-pl .av{width:32px;height:32px}
+  .mm-fill .mm-pl small{display:none}
+  .mm-fill .mm-vs{font-size:.85rem}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .mp-modal.solid{padding:.3rem}
+  .mp-modal.solid>.mm-wrap.mm-fill{width:min(820px,100%);padding:.3rem .6rem}
+  .mm-fill .mm-title,.mm-fill .mm-pl small,.mm-fill .mm-badge{display:none}
+  .mm-fill .status{min-height:0;margin:.15rem 0;font-size:.9rem}
+  .mm-fill .mm-board{width:min(100%,calc(var(--bh,200px) - .6rem))}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .mp-modal[data-game="hokage-ascent"] .mm-body,.mp-modal[data-game="sliding-puzzle"] .mm-body{display:grid;grid-template-columns:minmax(0,1fr) 190px;grid-auto-rows:min-content;align-content:center;align-items:center;column-gap:.8rem;justify-items:stretch}
+  .mp-modal[data-game="hokage-ascent"] .mm-body>.hk-stage,.mp-modal[data-game="sliding-puzzle"] .mm-body>.pstage{grid-column:1;grid-row:1/span 4;justify-self:center}
+  .mp-modal[data-game="hokage-ascent"] .mm-body>:not(.hk-stage),.mp-modal[data-game="sliding-puzzle"] .mm-body>:not(.pstage){grid-column:2}
+  .mp-modal[data-game="hokage-ascent"] .mm-body .pz-info,.mp-modal[data-game="sliding-puzzle"] .mm-body .pz-info{flex-direction:column;align-items:center;margin:.1rem 0;font-size:.85rem}
+  .mm-fill .hk-hint{display:none}
+}
+
+/* =====================================================================
+   GUESS THE CHARACTER: the card sits in the dark; the right guess lights it up in colour
+   ===================================================================== */
+.gue-page{max-width:640px}
+.gue-hud{display:flex;justify-content:space-between;align-items:center;margin:.4rem 0 .3rem;color:var(--mute);font-size:.95rem}
+.gue-lives span{color:#3d4170;font-size:1.3rem;margin-left:.15rem;transition:.3s}
+.gue-lives span.on{color:#ff5a7a;text-shadow:0 0 10px rgba(255,90,122,.7)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gue-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:0 0 .5rem}
+.gue-bar[hidden]{display:none}
+.gue-bar i{display:block;height:100%;transform-origin:left;background:linear-gradient(90deg,#8b4dff,#3d7bff)}
+.gue-bar.low i{background:linear-gradient(90deg,#ff5a5a,#ff8a5a)}
+.gue-card{position:relative;margin:.2rem auto .5rem;width:min(100%,460px,calc((100dvh - 440px)*1.33));min-width:min(100%,250px);aspect-ratio:4/3;background:#000;border:2px solid rgba(150,160,255,.5);border-radius:18px;overflow:hidden;box-shadow:0 0 30px rgba(61,123,255,.35);transition:border-color .5s,box-shadow .5s}
+.gue-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;filter:grayscale(1) contrast(3.2) brightness(.34);transition:filter 1.1s ease}
+.lv-hard .gue-card img{filter:grayscale(1) contrast(3.4) brightness(.27)}
+.lv-expert .gue-card img{filter:grayscale(1) contrast(4) brightness(.2)}
+.gue-card.hint img{filter:grayscale(1) contrast(2.2) brightness(.58)}
+.gue-card.rev img{filter:none}
+.gue-card.right{border-color:#4cff9a;box-shadow:0 0 42px rgba(76,255,154,.6)}
+.gue-card.wrong{border-color:#ff7a7a;box-shadow:0 0 30px rgba(255,90,90,.45)}
+.gue-q{position:absolute;inset:0;display:grid;place-items:center;font:clamp(3.5rem,14vw,5.5rem) 'Permanent Marker',cursive;color:rgba(255,255,255,.1);pointer-events:none;transition:opacity .4s}
+.gue-card.rev .gue-q{opacity:0}
+.gue-name{position:absolute;left:0;right:0;bottom:0;padding:1.2rem .6rem .45rem;display:flex;flex-direction:column;background:linear-gradient(transparent,rgba(0,0,0,.88));opacity:0;transition:opacity .5s .5s}
+.gue-card.rev .gue-name{opacity:1}
+.gue-name small{color:#8fb8ff}
+.gue-page .status{min-height:1.6em;margin:.3rem 0}
+.gue-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.gue-opt{width:100%;padding:.6rem .5rem;overflow:hidden;text-overflow:ellipsis}
+.gue-opt.ok{border-color:#4cff9a;color:#4cff9a;box-shadow:0 0 16px rgba(76,255,154,.4)}
+.gue-opt.bad{border-color:#ff7a7a;color:#ff9a9a}
+.gue-type{display:flex;gap:.5rem}
+.gue-type input{flex:1;min-width:0;margin:0}
+.gue-type input.shake{animation:gueShake .35s}
+@keyframes gueShake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.gue-sug{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.45rem;min-height:2.1rem}
+.gue-s{border:1px solid var(--line);background:rgba(10,12,60,.6);color:inherit;border-radius:99px;padding:.3rem .8rem;font:inherit;font-size:.88rem;cursor:pointer}
+.gue-s:hover{border-color:var(--blue)}
+.gue-tools{display:flex;gap:.5rem;justify-content:center;margin-top:.6rem}
+.gue-tools .btn{padding:.4rem 1rem;font-size:.9rem;box-shadow:none}
+.gue-end{margin-top:.8rem;text-align:center;padding:1rem;border:1px solid var(--line);border-radius:16px;background:rgba(10,12,60,.6)}
+.gue-end h3{margin:0 0 .3rem}
+.gue-end .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem}
+@media (orientation:landscape) and (max-height:520px){.gue-card{width:min(46vw,calc((100dvh - 120px)*1.33))}.gue-page>p.muted{display:none}}
+@media (prefers-reduced-motion:reduce){.gue-card img{transition:none}.gue-type input.shake{animation:none}}
+
+/* =====================================================================
+   PHONE (portrait): everything bigger, less clutter
+   ===================================================================== */
+@media (max-width:640px) and (orientation:portrait){
+  /* ---- online match screen ---- */
+  .mp-modal.solid{padding:.25rem}
+  .mp-modal.solid>.mm-wrap.mm-fill{padding:.4rem .4rem .6rem;border:0;border-radius:16px;background:rgba(5,7,38,.34);box-shadow:none}
+  .mm-fill .mm-title,.mm-fill .mm-vs,.mm-fill .mm-pl small,.mm-fill .hk-hint{display:none}
+  .mm-fill .mm-top{gap:.4rem;margin-bottom:.3rem}
+  .mm-fill .mm-pl{padding:.5rem .65rem;border-radius:14px;column-gap:.6rem}
+  .mm-fill .mm-pl .av{width:46px;height:46px}
+  .mm-fill .mm-pl b{font-size:1.1rem}
+  .mm-fill .mm-pl .mm-sym{width:24px;height:24px}
+  .mm-fill .mm-badge{font-size:1.05rem}
+  .mm-fill .status{font-size:1.3rem;font-weight:600;min-height:2.5em;margin:.4rem 0;line-height:1.25}
+  .mm-fill .mm-actions{gap:.6rem}
+  .mm-fill .mm-actions .btn{min-height:54px;padding:.6rem 1.8rem;font-size:1.1rem}
+  .mm-fill .mm-board{width:100%;gap:10px}
+  .mm-fill .mwrap.mm-mem{width:min(100%,calc((var(--bh,420px) - .8rem)*var(--cols)/var(--rows)));margin:.3rem auto}
+  /* 2048 + puzzle info and buttons */
+  .mm-fill .pz-info{font-size:1.1rem;margin:.3rem 0;gap:.1rem 1.1rem}
+  .mm-fill .pz-info b{font-size:1.25rem;color:#fff}
+  .mm-fill .hk-lead{font-size:1.2rem}
+  .mm-fill .ptools{gap:.6rem}
+  .mm-fill .ptools .btn{min-height:48px;font-size:1.05rem;padding:.5rem 1.3rem}
+  /* rock paper scissors */
+  .mm-fill .mm-sub{font-size:1.15rem;margin:.2rem 0}
+  .mm-fill .arena{margin:1rem 0 .8rem;gap:1rem}
+  .mm-fill .hand{width:clamp(120px,38vw,170px);height:clamp(120px,38vw,170px)}
+  .mm-fill .hand .q{font-size:3.6rem}
+  .mm-fill .arena p.muted{font-size:1.05rem;max-width:170px}
+  .mm-fill .picks{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin-top:.6rem}
+  .mm-fill .pick{width:auto;padding:.9rem .2rem;font-size:1.05rem;border-radius:16px}
+  .mm-fill .pick img{width:clamp(58px,18vw,84px);height:clamp(58px,18vw,84px)}
+  .mp-modal[data-game="hokage-ascent"] .mm-body,.mp-modal[data-game="sliding-puzzle"] .mm-body{justify-content:center}
+  /* challenge pop-ups */
+  .mp-pop{font-size:1.05rem}
+  .mp-pop-btns .btn{min-height:46px;padding:.5rem 1.3rem}
+  .mp-modal .mp-card .btn{min-height:48px}
+
+  /* ---- single player game pages ---- */
+  .game-page.play>p.muted:not(:has(.lnk)){display:none}            /* intro text + "log in to earn points": the Instructions sign already says it */
+  .game-page .btn{min-height:50px;font-size:1.05rem}
+  .game-page .status{font-size:1.3rem;font-weight:600;line-height:1.25}
+  .game-page .gstats .chip b{font-size:1.4rem}
+  .gue-card{width:100%;min-width:0}
+  .gue-hud{font-size:1.1rem}
+  .gue-lives span{font-size:1.6rem}
+  .gue-opts{gap:.6rem}
+  .gue-opt{min-height:60px;font-size:1.12rem;padding:.7rem .5rem;white-space:normal;line-height:1.15}
+  .gue-type input{min-height:54px;font-size:1.15rem}
+  .gue-s{padding:.5rem 1rem;font-size:1rem}
+  .gue-tools .btn{min-height:48px;font-size:1rem}
+  .game-page .pick{padding:.8rem .3rem}
+
+  /* ---- navigation and cards ---- */
+  #nav a{font-size:.9rem}
+  .acct .btn{min-height:40px}
+  .card .name{font-size:1.15rem}
+}
+@media (max-width:400px) and (orientation:portrait){ #nav a{font-size:.8rem} .mm-fill .mm-pl b{font-size:1rem} }
+
+
+/* ================= PWA: logo icon + install button ================= */
+.logo{display:inline-flex;align-items:center;gap:.55rem;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:inherit}
+.logo-img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(61,123,255,.55))}
+.logo-txt{display:block;font-family:'Permanent Marker',cursive;font-size:2rem;line-height:.9;background:linear-gradient(90deg,var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo-txt small{display:block;font:400 .6rem Outfit;letter-spacing:.5em;color:var(--blue);-webkit-text-fill-color:var(--blue)}
+body.dojo .logo{background:none}
+body.dojo .logo-txt{background:linear-gradient(90deg,#ffb454,#ff6a3a);-webkit-background-clip:text;background-clip:text}
+body.dojo .logo-txt small{color:#e8a24a;-webkit-text-fill-color:#e8a24a}
+.btn.install{padding:.4rem 1rem;font-size:.9rem;box-shadow:none}
+.btn.install[hidden]{display:none}
+@media (max-width:480px){.logo-img{width:34px;height:34px}.logo-txt{font-size:1.5rem}.logo-txt small{font-size:.5rem}.btn.install{padding:.3rem .7rem;font-size:.8rem}}
+@media (max-width:380px){.logo-txt{font-size:1.35rem}.logo{gap:.4rem}}
+@media (display-mode:standalone){.top{padding-top:calc(env(safe-area-inset-top) + 1rem)}}
