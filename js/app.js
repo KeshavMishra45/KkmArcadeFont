@@ -36,18 +36,18 @@ const WIN_POINTS = 10; // points for every single win (needs login)
 // event (it does not reset every day) and is kept if the admin switches back to normal and later restarts the same event.
 const EVENT_QUESTS = {
   halloween: { icon: '🎃', name: 'Halloween Event', bonus: { title: 'Master of the Haunt', text: 'Claim every Halloween quest to unlock the big bonus.', reward: 250 }, list: [
-    { id: 'h_any', icon: '👻', title: 'Haunted Winner',  text: 'Win 10 games, in any game.',        goal: 10,   reward: 150, any: true },
-    { id: 'h_mem', icon: '🕸️', title: 'Cobweb Memory',   text: 'Clear 3 Memory Match boards.',      goal: 3,    reward: 120, ids: ['mem'], unit: 'boards' },
-    { id: 'h_ttt', icon: '💀', title: 'Tic-Tac-Terror',  text: 'Win 5 Tic Tac Toe games.',          goal: 5,    reward: 100, ids: ['ttt'] },
-    { id: 'h_hok', icon: '🦇', title: 'Midnight Ascent', text: 'Win 3 Hokage Ascent games.',        goal: 3,    reward: 130, ids: ['hok'], unit: 'ascents' },
-    { id: 'h_pac', icon: '🍬', title: 'Trick or Ramen',  text: 'Score 2,500 in Ninja Ramen Rush.',  goal: 2500, reward: 200, ids: ['pac'], kind: 'best', unit: 'score' },
+    { id: 'h_any', icon: '👻', title: 'Haunted Winner',  text: 'Win 10 games, in any game.',        goal: 10,   reward: 150, any: true, img: 'assets/event/halloween-castle.png' },
+    { id: 'h_mem', icon: '🕸️', title: 'Cobweb Memory',   text: 'Clear 3 Memory Match boards.',      goal: 3,    reward: 120, ids: ['mem'], unit: 'boards', img: 'assets/event/halloween-cobweb.png' },
+    { id: 'h_ttt', icon: '💀', title: 'Tic-Tac-Terror',  text: 'Win 5 Tic Tac Toe games.',          goal: 5,    reward: 100, ids: ['ttt'], img: 'assets/event/halloween-skeletons.png' },
+    { id: 'h_hok', icon: '🦇', title: 'Midnight Ascent', text: 'Win 3 Hokage Ascent games.',        goal: 3,    reward: 130, ids: ['hok'], unit: 'ascents', img: 'assets/event/halloween-midnight.png' },
+    { id: 'h_pac', icon: '🍬', title: 'Trick or Ramen',  text: 'Score 2,500 in Ninja Ramen Rush.',  goal: 2500, reward: 200, ids: ['pac'], kind: 'best', unit: 'score', img: 'assets/event/halloween-ramen.png' },
   ] },
   christmas: { icon: '🎄', name: 'Christmas Event', bonus: { title: 'Christmas Spirit', text: 'Claim every Christmas quest to unlock the big bonus.', reward: 250 }, list: [
-    { id: 'x_any', icon: '🎅', title: "Santa's Helper",   text: 'Win 10 games, in any game.',        goal: 10,   reward: 150, any: true },
-    { id: 'x_mem', icon: '🎁', title: 'Gift Match',       text: 'Clear 3 Memory Match boards.',      goal: 3,    reward: 120, ids: ['mem'], unit: 'boards' },
-    { id: 'x_rps', icon: '⛄', title: 'Snowball Fight',   text: 'Win 5 Rock Paper Scissors rounds.', goal: 5,    reward: 100, ids: ['rps'] },
-    { id: 'x_puz', icon: '🧦', title: 'Gift Wrap Puzzle', text: 'Solve 3 Sliding Puzzles.',          goal: 3,    reward: 120, ids: ['puz'], unit: 'solves' },
-    { id: 'x_pac', icon: '🦌', title: 'Reindeer Rush',    text: 'Score 2,500 in Ninja Ramen Rush.',  goal: 2500, reward: 200, ids: ['pac'], kind: 'best', unit: 'score' },
+    { id: 'x_any', icon: '🎅', title: "Santa's Helper",   text: 'Win 10 games, in any game.',        goal: 10,   reward: 150, any: true, img: 'assets/event/christmas-santa.svg' },
+    { id: 'x_mem', icon: '🎁', title: 'Gift Match',       text: 'Clear 3 Memory Match boards.',      goal: 3,    reward: 120, ids: ['mem'], unit: 'boards', img: 'assets/event/christmas-giftmatch.svg' },
+    { id: 'x_rps', icon: '⛄', title: 'Snowball Fight',   text: 'Win 5 Rock Paper Scissors rounds.', goal: 5,    reward: 100, ids: ['rps'], img: 'assets/event/christmas-snowball.svg' },
+    { id: 'x_puz', icon: '🧦', title: 'Gift Wrap Puzzle', text: 'Solve 3 Sliding Puzzles.',          goal: 3,    reward: 120, ids: ['puz'], unit: 'solves', img: 'assets/event/christmas-puzzle.svg' },
+    { id: 'x_pac', icon: '🦌', title: 'Reindeer Rush',    text: 'Score 2,500 in Ninja Ramen Rush.',  goal: 2500, reward: 200, ids: ['pac'], kind: 'best', unit: 'score', img: 'assets/event/christmas-reindeer.svg' },
   ] },
 };
 const evMode = () => (window.kkmEvent ? kkmEvent.mode : 'normal');
@@ -194,6 +194,7 @@ const cardHTML = (g, i) => `
   <a class="card" href="#/game/${g.slug}" data-i="${i}" aria-label="${g.name}">
     ${artHTML(g)}
     <div class="name">${g.name}</div>
+    <span class="card-fx" aria-hidden="true"></span>
   </a>`;
 
 // ---- Home: hero + shuffling cards. order[slot] = game index ----
@@ -284,13 +285,20 @@ function evSection() {
     const c = n(q), ready = c >= q.goal, claimed = !!s.claimed[q.id];
     const action = claimed ? '<button class="btn" disabled>Claimed</button>' : ready ? `<button class="btn go" data-evclaim="${q.id}">Claim</button>` : '<button class="btn ghost" disabled>In progress</button>';
     return `<article class="cq ${claimed ? 'claimed' : ready ? 'ready' : ''}">
-      <div class="cq-art evq-art"><i aria-hidden="true">${q.icon}</i>${claimed ? '<span class="cq-seal" aria-hidden="true">DONE</span>' : ''}</div>
+      <div class="cq-art evq-art${q.img ? ' has-img' : ''}">
+        ${q.img ? `<img src="${q.img}" alt="" draggable="false" loading="lazy">` : ''}
+        <i aria-hidden="true">${q.icon}</i>
+        ${q.img ? `<span class="cq-game">${esc(q.title)}</span>` : ''}
+        ${claimed ? '<span class="cq-seal" aria-hidden="true">DONE</span>' : ''}
+      </div>
       <div class="cq-body">
         <div class="cq-head"><h3>${esc(q.title)}</h3><span class="reward">${shk()}+${q.reward}</span></div>
         <p class="cq-text">${q.text}</p>
         <div class="bar"><i style="width:${c / q.goal * 100}%"></i></div>
         <div class="cq-foot"><span class="cq-count">${c.toLocaleString()} / ${q.goal.toLocaleString()} ${q.unit || 'wins'}</span>${action}</div>
-      </div></article>`;
+      </div>
+      <span class="card-fx" aria-hidden="true"></span>
+    </article>`;
   };
   return `<section class="evq-sec" aria-label="${def.name} quests">
     <div class="evq-head"><span class="ic" aria-hidden="true">${def.icon}</span><h3>${def.name} Quests</h3><small>Progress counts for the whole event, not just today.</small></div>
@@ -299,6 +307,7 @@ function evSection() {
       <div><h3>${esc(def.bonus.title)}</h3><p class="muted">${def.bonus.text}</p></div>
       <span class="reward">${shk()}+${def.bonus.reward}</span>
       ${s.claimed.bonus ? '<button class="btn" disabled>Claimed</button>' : allClaimed ? '<button class="btn go" data-evclaim="bonus">Claim</button>' : '<button class="btn ghost" disabled>Locked</button>'}
+      <span class="card-fx" aria-hidden="true"></span>
     </div></section>`;
 }
 function challenge() {
@@ -325,6 +334,7 @@ function challenge() {
         <div class="bar"><i style="width:${n / c.goal * 100}%"></i></div>
         <div class="cq-foot"><span class="cq-count">${n.toLocaleString()} / ${c.goal.toLocaleString()} ${c.unit || 'wins'}</span>${action}</div>
       </div>
+      <span class="card-fx" aria-hidden="true"></span>
     </article>`;
   };
   view.innerHTML = `<section class="page chal">
@@ -345,6 +355,7 @@ function challenge() {
       <div><h3>Finish them all</h3><p class="muted">Claim every challenge above to unlock the bonus.</p></div>
       <span class="reward">${shk()}+${BONUS}</span>
       ${d.claimed.bonus ? '<button class="btn" disabled>Claimed</button>' : both ? '<button class="btn go" data-claim="bonus">Claim</button>' : '<button class="btn ghost" disabled>Locked</button>'}
+      <span class="card-fx" aria-hidden="true"></span>
     </div>
     <p style="margin-top:1.5rem">${clearBtn()}</p></section>`;
   view.querySelectorAll('[data-claim]').forEach(b => b.onclick = () => {

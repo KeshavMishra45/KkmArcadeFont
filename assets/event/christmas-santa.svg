@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050d2c"/><stop offset=".55" stop-color="#112d63"/><stop offset="1" stop-color="#24528f"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4fbff"/><stop offset="1" stop-color="#93c2ea"/>
+    </linearGradient>
+    <radialGradient id="moonGlow"><stop offset="0" stop-color="#fff8d8" stop-opacity=".95"/><stop offset=".42" stop-color="#ffe8a3" stop-opacity=".4"/><stop offset="1" stop-color="#ffe8a3" stop-opacity="0"/></radialGradient>
+    <radialGradient id="warm"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".9"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <rect width="1200" height="675" fill="url(#sky)"/>
+  <circle cx="905" cy="160" r="150" fill="url(#moonGlow)"/>
+  <circle cx="905" cy="160" r="72" fill="#fff4c7"/>
+  <circle cx="882" cy="142" r="12" fill="#f4e5aa" opacity=".55"/>
+  <circle cx="927" cy="178" r="17" fill="#f4e5aa" opacity=".4"/>
+  <g fill="#fff" opacity=".85">
+    <circle cx="90" cy="80" r="2.5"/><circle cx="180" cy="140" r="2"/><circle cx="290" cy="65" r="3"/><circle cx="410" cy="120" r="2"/><circle cx="520" cy="55" r="2.5"/>
+    <circle cx="640" cy="135" r="2"/><circle cx="735" cy="70" r="3"/><circle cx="1040" cy="85" r="2.5"/><circle cx="1120" cy="150" r="2"/><circle cx="1000" cy="245" r="2"/>
+    <circle cx="60" cy="230" r="1.8"/><circle cx="350" cy="215" r="1.8"/><circle cx="580" cy="235" r="2.2"/><circle cx="780" cy="205" r="1.8"/>
+  </g>
+  <g fill="#ffffff" opacity=".75">
+    <circle cx="140" cy="300" r="3"/><circle cx="245" cy="380" r="2"/><circle cx="370" cy="290" r="2.5"/><circle cx="470" cy="420" r="3"/><circle cx="560" cy="310" r="2"/><circle cx="660" cy="390" r="2.5"/>
+    <circle cx="760" cy="320" r="3"/><circle cx="845" cy="430" r="2"/><circle cx="960" cy="340" r="2.5"/><circle cx="1060" cy="400" r="3"/><circle cx="1140" cy="300" r="2"/>
+  </g>
+  <path d="M0 470L120 420L240 462L390 380L520 452L660 410L800 468L950 392L1080 452L1200 410V675H0Z" fill="#173868" opacity=".9"/>
+  <path d="M0 530C170 485 300 520 470 500C640 480 760 535 930 505C1050 485 1135 500 1200 520V675H0Z" fill="url(#snow)"/>
+  <path d="M0 590C210 552 390 606 610 576C820 548 1010 606 1200 572V675H0Z" fill="#e9f6ff" opacity=".85"/>
+  <!-- pines -->
+  <g fill="#0b2547">
+    <path d="M90 555L120 430L150 555Z"/><path d="M75 500L120 385L165 500Z"/><path d="M150 560L175 465L200 560Z"/>
+    <path d="M1060 565L1095 415L1130 565Z"/><path d="M1036 500L1095 372L1154 500Z"/><path d="M1150 572L1172 475L1194 572Z"/>
+  </g>
+  <g fill="#ffffff" opacity=".85">
+    <path d="M120 385L142 448L126 442L120 458L112 438L98 446Z"/><path d="M1095 372L1125 448L1106 442L1098 460L1088 436L1066 446Z"/>
+  </g>
+  <!-- village -->
+  <g>
+    <rect x="220" y="505" width="92" height="74" rx="4" fill="#2c4b7c"/>
+    <path d="M208 510L266 466L324 510Z" fill="#f0f6ff"/>
+    <rect x="239" y="532" width="20" height="22" fill="#ffd27a"/><rect x="275" y="532" width="20" height="22" fill="#ffd27a"/>
+    <circle cx="266" cy="555" r="62" fill="url(#warm)" opacity=".55" filter="url(#glow)"/>
+    <rect x="330" y="490" width="74" height="88" rx="4" fill="#223e6c"/>
+    <path d="M319 496L367 452L415 496Z" fill="#eaf5ff"/>
+    <rect x="346" y="516" width="18" height="22" fill="#ffcf70"/><rect x="375" y="516" width="18" height="22" fill="#ffcf70"/>
+    <path d="M400 500L420 480L440 500V545H400Z" fill="#2a4877"/>
+  </g>
+  <!-- sleigh and reindeer -->
+  <g transform="translate(470 225) rotate(-7)">
+    <path d="M0 120C70 108 165 108 250 70C285 55 320 44 360 40C382 38 398 48 390 62C380 78 342 80 302 84C246 90 180 118 116 128C74 134 34 132 0 120Z" fill="#101a36"/>
+    <path d="M0 120C50 130 105 126 142 118L138 136C96 142 44 142 0 132Z" fill="#d3122f"/>
+    <path d="M300 62C330 44 370 36 406 42C428 46 440 58 432 70C422 86 386 88 350 88L330 78Z" fill="#101a36"/>
+    <path d="M258 78C230 62 204 60 176 72L190 82C212 74 234 78 252 92Z" fill="#101a36"/>
+    <!-- reindeer silhouettes -->
+    <g fill="#101a36">
+      <path d="M40 150C72 132 118 130 150 146L176 132L186 146L166 160L184 210L166 214L146 172L104 180L86 224L68 220L84 174C64 168 48 160 40 150Z"/>
+      <path d="M150 146L148 112L158 96L168 108L166 140Z"/>
+      <path d="M154 102L140 84M158 96L170 78M150 90L136 78M162 90L178 74" stroke="#101a36" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M218 140C250 122 296 120 328 136L354 122L364 136L344 150L362 200L344 204L324 162L282 170L264 214L246 210L262 164C242 158 226 150 218 140Z"/>
+      <path d="M328 136L326 102L336 86L346 98L344 130Z"/>
+      <path d="M332 92L318 74M336 86L348 68M328 80L314 68M340 80L356 64" stroke="#101a36" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M396 132C428 114 474 112 506 128L532 114L542 128L522 142L540 192L522 196L502 154L460 162L442 206L424 202L440 156C420 150 404 142 396 132Z"/>
+      <path d="M506 128L504 94L514 78L524 90L522 122Z"/>
+      <path d="M510 84L496 66M514 78L526 60M506 72L492 60M518 72L534 56" stroke="#101a36" stroke-width="6" stroke-linecap="round" fill="none"/>
+    </g>
+    <!-- harness glow -->
+    <path d="M60 146C120 128 182 140 246 132C314 122 382 110 448 124C490 132 530 138 570 130" stroke="#ffd27a" stroke-width="4" stroke-dasharray="8 10" fill="none" opacity=".9" filter="url(#soft)"/>
+    <circle cx="566" cy="128" r="14" fill="#ff5d73" filter="url(#glow)"/>
+    <circle cx="566" cy="128" r="5" fill="#ffe9ee"/>
+    <!-- sack and gifts -->
+    <path d="M78 66C94 34 142 30 166 54C184 72 174 104 150 116C120 128 88 112 78 90Z" fill="#7c3aad"/>
+    <path d="M104 52C122 42 152 46 166 62" stroke="#ffd27a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <rect x="18" y="78" width="42" height="40" rx="5" fill="#e23a52"/>
+    <path d="M39 78V118M18 98H60" stroke="#ffe2a0" stroke-width="5"/>
+    <rect x="132" y="92" width="34" height="32" rx="4" fill="#2ea36b"/>
+    <path d="M149 92V124M132 108H166" stroke="#fff3d0" stroke-width="4"/>
+  </g>
+  <!-- foreground drift -->
+  <path d="M0 620C170 580 330 636 510 610C710 580 880 640 1040 606C1110 592 1160 594 1200 602V675H0Z" fill="#ffffff" opacity=".9"/>
+  <g fill="#ffffff" opacity=".8">
+    <circle cx="210" cy="410" r="1.5"/><circle cx="430" cy="350" r="2"/><circle cx="760" cy="365" r="1.8"/><circle cx="1005" cy="430" r="2.2"/>
+  </g>
+</svg>

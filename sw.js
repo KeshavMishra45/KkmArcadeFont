@@ -4,7 +4,7 @@
    - Images/fonts: cache first, filled in as you play.
    - Backend calls (API + Socket.IO) are cross-origin and never touched. Online games need internet.
    Bump VERSION whenever you want every user to refresh the precache. */
-const VERSION = 'kkm-v4';
+const VERSION = 'kkm-v5';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 

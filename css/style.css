@@ -1402,3 +1402,103 @@ body.ev-christmas .evq-sec .cq-bonus{background:linear-gradient(100deg,rgba(150,
 @media (prefers-reduced-motion:reduce){.adm-dot{animation:none}.adm-card{transition:none}.adm-card:hover{transform:none}}
 body.ev-halloween .ico:hover,body.ev-halloween .ico.active{box-shadow:0 0 14px var(--blue)}
 body.ev-christmas .ico:hover,body.ev-christmas .ico.active{box-shadow:0 0 14px var(--blue)}
+
+
+/* =====================================================================
+   EVENT CHALLENGE CARD ART + FESTIVE CARD EFFECTS
+   ===================================================================== */
+.cq,.cq-bonus{position:relative}
+.cq-art.evq-art.has-img{display:block;background:#14164f}
+.cq-art.evq-art.has-img>img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;transition:transform .5s}
+.cq:hover .cq-art.evq-art.has-img>img{transform:scale(1.06)}
+.cq-art.evq-art.has-img::after{display:block;content:"";position:absolute;inset:auto 0 0 0;height:58%;background:linear-gradient(180deg,transparent,rgba(8,12,30,.88));pointer-events:none}
+.cq-art.evq-art.has-img i{position:absolute;left:.7rem;top:.7rem;bottom:auto;z-index:2;width:2.25rem;height:2.25rem;display:grid;place-items:center;font-size:1.35rem;border-radius:999px;background:rgba(10,10,30,.55);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,.45);filter:none}
+.cq-art.evq-art.has-img .cq-game{z-index:2}
+.cq-art.evq-art.has-img .cq-seal{z-index:3}
+.cq:hover .cq-art.evq-art.has-img i{transform:scale(1.1) rotate(-8deg)}
+
+.card .card-fx,.cq .card-fx,.cq-bonus .card-fx{position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;overflow:hidden}
+.card .card-fx{border-radius:5px;overflow:visible}
+.card-fx::before,.card-fx::after{content:"";position:absolute;pointer-events:none}
+
+/* normal mode: soft glowing rim and drifting sparkles */
+.card-fx{box-shadow:inset 0 0 0 1px rgba(200,220,255,.34),0 0 18px rgba(110,150,255,.22);animation:fxGlow 5s ease-in-out infinite alternate}
+.card-fx::after{inset:0;border-radius:inherit;background-image:radial-gradient(circle,#fff 0 1.5px,transparent 2px),radial-gradient(circle,#cfe2ff 0 1.2px,transparent 1.9px),radial-gradient(circle,#fff 0 1px,transparent 1.7px);background-size:72px 88px,94px 118px,54px 72px;background-position:10px 12px,46px 48px,28px 82px;opacity:.55;animation:fxSparkle 6s ease-in-out infinite alternate}
+
+/* halloween: orange/violet glow, candy corn and a little glowing pumpkin */
+body.ev-halloween .card-fx{box-shadow:inset 0 0 0 1.5px rgba(255,154,60,.6),0 0 22px rgba(255,132,44,.4),inset 0 0 16px rgba(157,92,255,.24);animation:fxGlow 3.8s ease-in-out infinite alternate}
+body.ev-halloween .card-fx::before{inset:0;border-radius:inherit;background:linear-gradient(125deg,transparent 34%,rgba(255,178,92,.28) 50%,transparent 66%);mix-blend-mode:screen;background-size:240% 100%;animation:fxSheen 5.5s linear infinite}
+body.ev-halloween .card-fx::after{inset:0;background:url("../assets/event/orn-pumpkin.svg") left 5px top 5px/23px 23px no-repeat,url("../assets/event/orn-candy-corn.svg") right 5px top 5px/18px 18px no-repeat,radial-gradient(circle at 22% 74%,rgba(255,188,104,.9) 0 1.8px,transparent 2.6px),radial-gradient(circle at 72% 48%,rgba(197,139,255,.9) 0 1.6px,transparent 2.4px),radial-gradient(circle at 48% 86%,rgba(255,214,140,.85) 0 1.4px,transparent 2.2px);filter:drop-shadow(0 0 6px rgba(255,146,50,.75));opacity:.95;animation:fxFloat 4.2s ease-in-out infinite alternate}
+
+/* christmas: piled snow, glowing fairy lights and gifts/candy canes */
+body.ev-christmas .card-fx{box-shadow:inset 0 0 0 1.5px rgba(190,235,255,.72),0 0 22px rgba(120,200,255,.45),0 0 34px rgba(255,255,255,.16),inset 0 0 16px rgba(255,255,255,.18);animation:fxGlow 4.6s ease-in-out infinite alternate}
+body.ev-christmas .card-fx::before{left:-6px;right:-6px;top:-8px;height:27px;background:url("../assets/event/orn-snow.svg") center/100% 100% no-repeat;filter:drop-shadow(0 2px 3px rgba(130,190,255,.55));animation:fxSnowBreathe 5s ease-in-out infinite alternate}
+body.ev-christmas .card-fx::after{left:0;right:0;top:0;height:100%;background-image:url("../assets/event/orn-gift.svg"),url("../assets/event/orn-candy.svg"),radial-gradient(circle,#ffd27a 0 2.5px,transparent 3.1px),radial-gradient(circle,#ff5d73 0 2.5px,transparent 3.1px),radial-gradient(circle,#63c6ff 0 2.5px,transparent 3.1px),linear-gradient(rgba(230,246,255,.72),rgba(230,246,255,.72));background-size:23px 23px,19px 19px,44px 16px,44px 16px,44px 16px,100% 1.5px;background-position:left 5px bottom 5px,right 5px bottom 5px,2px 17px,18px 19px,34px 17px,0 15px;background-repeat:no-repeat,no-repeat,repeat-x,repeat-x,repeat-x,no-repeat;filter:drop-shadow(0 0 4px rgba(255,232,155,.7));animation:fxTwinkle 3.2s ease-in-out infinite alternate}
+
+@keyframes fxGlow{from{opacity:.72;filter:brightness(.98)}to{opacity:1;filter:brightness(1.08)}}
+@keyframes fxSparkle{from{opacity:.25}to{opacity:.7}}
+@keyframes fxSheen{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes fxTwinkle{from{opacity:.72}to{opacity:1}}
+@keyframes fxSnowBreathe{from{filter:drop-shadow(0 2px 3px rgba(130,190,255,.45)) brightness(.98)}to{filter:drop-shadow(0 2px 5px rgba(130,190,255,.65)) brightness(1.05)}}
+@keyframes fxFloat{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){
+  .card-fx,.card-fx::before,.card-fx::after{animation:none!important}
+  .cq-art.evq-art.has-img>img{transition:none}
+  .cq:hover .cq-art.evq-art.has-img>img{transform:none}
+}
+
+/* keep the festive cards tidy on phones and tablets */
+@media (max-width:900px){
+  .card .card-fx{box-shadow:inset 0 0 0 1px rgba(200,220,255,.32),0 0 14px rgba(110,150,255,.2)}
+  body.ev-halloween .card-fx{box-shadow:inset 0 0 0 1.2px rgba(255,154,60,.58),0 0 16px rgba(255,132,44,.36)}
+  body.ev-christmas .card-fx{box-shadow:inset 0 0 0 1.2px rgba(190,235,255,.68),0 0 16px rgba(120,200,255,.4)}
+  body.ev-halloween .card-fx::after{background-size:20px 20px,16px 16px,auto,auto,auto;background-position:left 4px top 4px,right 4px top 4px,22% 74%,72% 48%,48% 86%}
+  body.ev-christmas .card-fx::after{background-size:20px 20px,17px 17px,40px 15px,40px 15px,40px 15px,100% 1.5px;background-position:left 4px bottom 4px,right 4px bottom 4px,2px 16px,16px 18px,30px 16px,0 14px}
+}
+@media (max-width:640px){
+  .evq-sec{padding:.9rem;margin-inline:0;border-radius:16px}
+  .evq-head{gap:.55rem}
+  .evq-head h3{font-size:1.35rem}
+  .evq-head small{font-size:.8rem}
+  .ev-banner{padding:.6rem .75rem;gap:.6rem;max-width:100%}
+  .ev-banner b{font-size:1.05rem}
+  .ev-banner small{font-size:.82rem}
+  .ev-banner .btn{padding:.35rem .8rem;font-size:.82rem}
+  .cq-art.evq-art.has-img i{left:.5rem;top:.5rem;width:1.9rem;height:1.9rem;font-size:1.05rem}
+  .cq-art.evq-art.has-img .cq-game{font-size:1.05rem}
+  body.ev-christmas .card-fx::before{left:-4px;right:-4px;top:-6px;height:21px}
+  body.ev-christmas .card-fx::after{background-size:17px 17px,15px 15px,34px 14px,34px 14px,34px 14px,100% 1.4px;background-position:left 4px bottom 4px,right 4px bottom 4px,1px 14px,13px 16px,25px 14px,0 12px}
+  body.ev-halloween .card-fx::after{background-size:18px 18px,15px 15px,auto,auto,auto;background-position:left 4px top 4px,right 4px top 4px,22% 74%,72% 48%,48% 86%}
+  .card-fx::after{background-size:60px 76px,78px 98px,46px 62px}
+}
+@media (max-width:480px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+  .grid .card{min-width:0}
+  .evq-sec{padding:.75rem;border-radius:14px}
+  .evq-head .ic{font-size:1.7rem}
+  .evq-head h3{font-size:1.2rem}
+  .cq-art.evq-art.has-img{min-height:118px}
+  .cq-art.evq-art.has-img i{left:.4rem;top:.4rem;width:1.7rem;height:1.7rem;font-size:.95rem}
+  .cq-art.evq-art.has-img .cq-game{font-size:.95rem;left:.55rem;bottom:.45rem}
+  .cq-bonus{padding:.9rem 1rem;gap:.7rem}
+  .cq-bonus .reward{margin-left:0}
+  body.ev-christmas .card-fx::before{height:18px;top:-5px}
+  body.ev-christmas .card-fx::after{background-size:15px 15px,14px 14px,30px 13px,30px 13px,30px 13px,100% 1.3px;background-position:left 3px bottom 3px,right 3px bottom 3px,1px 13px,12px 15px,22px 13px,0 11px}
+  body.ev-halloween .card-fx::after{background-size:16px 16px,14px 14px,auto,auto,auto;background-position:left 3px top 3px,right 3px top 3px,22% 74%,72% 48%,48% 86%}
+}
+@media (max-width:380px){
+  .grid{gap:.65rem}
+  .grid .card{padding:.35rem .35rem 0}
+  .grid .card .name{font-size:1.05rem}
+  .evq-sec{padding:.65rem}
+  .cq-art.evq-art.has-img{min-height:104px}
+  body.ev-christmas .card-fx::before{height:16px}
+  body.ev-christmas .card-fx::after{background-size:13px 13px,12px 12px,26px 12px,26px 12px,26px 12px,100% 1.2px;background-position:left 3px bottom 3px,right 3px bottom 3px,1px 12px,10px 14px,19px 12px,0 10px}
+}
+
+/* challenge quest cards keep the lights/snow/glow, without covering their text with ornaments */
+body.ev-christmas .cq .card-fx::after,body.ev-christmas .cq-bonus .card-fx::after{background-image:radial-gradient(circle,#ffd27a 0 2.5px,transparent 3.1px),radial-gradient(circle,#ff5d73 0 2.5px,transparent 3.1px),radial-gradient(circle,#63c6ff 0 2.5px,transparent 3.1px),linear-gradient(rgba(230,246,255,.72),rgba(230,246,255,.72));background-size:40px 15px,40px 15px,40px 15px,100% 1.5px;background-position:2px 17px,16px 19px,30px 17px,0 15px;background-repeat:repeat-x,repeat-x,repeat-x,no-repeat}
+body.ev-halloween .cq .card-fx::after,body.ev-halloween .cq-bonus .card-fx::after{background-image:radial-gradient(circle at 22% 74%,rgba(255,188,104,.9) 0 1.8px,transparent 2.6px),radial-gradient(circle at 72% 48%,rgba(197,139,255,.9) 0 1.6px,transparent 2.4px),radial-gradient(circle at 48% 86%,rgba(255,214,140,.85) 0 1.4px,transparent 2.2px);background-size:auto,auto,auto;background-position:22% 74%,72% 48%,48% 86%;background-repeat:no-repeat}
+@media (max-width:640px){
+  body.ev-christmas .cq .card-fx::after,body.ev-christmas .cq-bonus .card-fx::after{background-size:34px 14px,34px 14px,34px 14px,100% 1.4px;background-position:1px 14px,13px 16px,25px 14px,0 12px}
+}

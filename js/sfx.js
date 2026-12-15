@@ -1,18 +1,18 @@
-/* KKM Games: sound engine. Everything is synthesised with the Web Audio API, so there are no audio files to download
-   and it works offline. Two parts:
+/* KKM Games: sound engine. Short game sounds are synthesised with the Web Audio API, so there are always no effect files
+   to download. Two parts:
    1) sfx('name')  short game sounds (taps, flips, wins, merges, pacman, ...)
-   2) a soft, endless, relaxing background tune (gentle chords + bell notes with reverb) for the landing page and menus.
-      There are THREE tunes, one per site mode (Normal / Halloween / Christmas, see js/events.js). They are all generated live,
-      so there are still no audio files. Switching mode crossfades to the other tune. It gets quieter while a game is being played.
-   Browsers only allow sound after a tap/click, so it starts on your first touch. The speaker button in the header turns it
-   on/off (music and effects are remembered separately). */
+   2) a soft, endless, relaxing background tune for the landing page and menus.
+      There are THREE tunes, one per site mode (Normal / Halloween / Christmas, see js/events.js), loaded from
+      assets/audio/ (suzume.m4a / halloween.mp3 / christmas.mp3). Switching mode crossfades to the other tune. It gets
+      quieter while a game is being played. Browsers only allow sound after a tap/click, so it starts on your first touch.
+      The speaker button in the header turns it on/off (music and effects are remembered separately). */
 (function () {
   const KEY = 'kkm_sound';
   let cfg = { music: true, sfx: true };
   try { cfg = Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch {} };
 
-  let ctx = null, master, sfxBus, musicBus, verb, started = false, musicTimer = null, nextChord = 0, chordI = 0, lastPlay = {};
+  let ctx = null, master, sfxBus, started = false, lastPlay = {};
   const AC = window.AudioContext || window.webkitAudioContext;
 
   function boot() {
@@ -20,13 +20,6 @@
     ctx = new AC();
     master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination);
     sfxBus = ctx.createGain(); sfxBus.gain.value = cfg.sfx ? .55 : 0; sfxBus.connect(master);
-    musicBus = ctx.createGain(); musicBus.gain.value = 0; musicBus.connect(master);
-    // reverb: a short generated tail
-    verb = ctx.createConvolver();
-    const len = ctx.sampleRate * 2.6, buf = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
-    verb.buffer = buf;
-    const vg = ctx.createGain(); vg.gain.value = .55; verb.connect(vg); vg.connect(musicBus);
   }
 
   /* ---------- little synth helpers ---------- */
@@ -130,116 +123,102 @@
     } catch (e) { /* sound must never break a game */ }
   };
 
-  /* ---------- relaxing background music: one generated tune per mode ---------- */
-  // normal:    Cmaj9 -> Am9 -> Fmaj9 -> G6, C major pentatonic music-box notes (warm, open)
-  // halloween: Am -> Fmaj7 -> Dm -> E7, A minor pentatonic celesta notes, slow, sparse, with a soft wind and a far-away bell
-  // christmas: Gmaj7 -> Em7 -> Cmaj9 -> D6/9, G major pentatonic glockenspiel notes, with a faint sleigh-bell shimmer
-  const THEMES = {
-    normal: {
-      chords: [[130.81, 196, 261.63, 329.63, 493.88], [110, 164.81, 261.63, 329.63, 392], [87.31, 174.61, 261.63, 329.63, 440], [98, 196, 246.94, 293.66, 329.63]],
-      notes: [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5], len: 9, lp: 900, padVol: .075, prob: .78, gaps: [1.2, 1.8, 1.8, 2.4, 3.6], steps: [-2, -1, -1, 0, 1, 1, 2, 3], voice: 'box', gain: 1,
-    },
-    halloween: {
-      chords: [[110, 164.81, 220, 261.63, 329.63], [87.31, 130.81, 220, 261.63, 329.63], [73.42, 146.83, 220, 261.63, 349.23], [82.41, 123.47, 207.65, 246.94, 293.66]],
-      notes: [440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5], len: 11, lp: 700, padVol: .08, prob: .55, gaps: [2.4, 3, 3.6, 4.8], steps: [-2, -1, -1, 0, 1, 1, 2], voice: 'celesta', gain: .95,
-    },
-    christmas: {
-      chords: [[98, 196, 246.94, 293.66, 369.99], [82.41, 164.81, 246.94, 293.66, 392], [130.81, 196, 246.94, 293.66, 329.63], [73.42, 146.83, 220, 293.66, 369.99]],
-      notes: [392, 440, 493.88, 587.33, 659.25, 783.99, 880, 987.77, 1174.66, 1318.5], len: 10, lp: 1100, padVol: .07, prob: .85, gaps: [.9, 1.2, 1.2, 1.8, 2.4], steps: [-2, -1, -1, 0, 1, 1, 2, 3], voice: 'bell', gain: 1,
-    },
+  /* ---------- relaxing background music: one audio file per mode ---------- */
+  const TRACKS = {
+    normal: 'assets/audio/suzume.m4a',
+    halloween: 'assets/audio/halloween.mp3',
+    christmas: 'assets/audio/christmas.mp3',
   };
-  let mode = 'normal', tb = null, tbStops = [], nextExtra = 0;
-  const T = () => THEMES[mode];
-
-  // every theme plays into its own bus, so a mode change can fade the old tune out while the new one fades in
-  function newBus() {
-    const b = ctx.createGain(); b.gain.value = 0; b.connect(musicBus); b.connect(verb);
-    b.gain.setTargetAtTime(T().gain, ctx.currentTime, .8);
-    tbStops = [];
-    if (mode === 'halloween') {                                       // soft, slowly breathing wind
-      const n = ctx.sampleRate * 4, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
-      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 380; f.Q.value = .7;
-      const g = ctx.createGain(); g.gain.value = .05;
-      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .06; lg.gain.value = .035; lfo.connect(lg); lg.connect(g.gain);
-      src.connect(f); f.connect(g); g.connect(b); src.start(); lfo.start(); tbStops.push(src, lfo);
-    }
-    return b;
-  }
-  function pad(freqs, t, dur) {
-    const th = T(), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = th.lp; lp.Q.value = .3;
-    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(th.padVol, t + 3); g.gain.linearRampToValueAtTime(th.padVol, t + dur - 3); g.gain.linearRampToValueAtTime(0.0001, t + dur + 2.5);
-    lp.connect(g); g.connect(tb);
-    freqs.forEach((f, i) => [-5, 5].forEach(det => {
-      const o = ctx.createOscillator(); o.type = i < 2 ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = det;
-      const og = ctx.createGain(); og.gain.value = i < 2 ? .5 : .22; o.connect(og); og.connect(lp); o.start(t); o.stop(t + dur + 3);
-    }));
-  }
-  function part(f, t, vol, dur, bus) {                                // one sine partial with a quick attack and a long fade
-    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .2);
-  }
-  function musicNote(f, t) {
-    const v = T().voice;
-    if (v === 'celesta') { part(f, t, .08, 3.4, tb); part(f * 1.004, t, .05, 3.4, tb); part(f * 2.76, t, .014, .7, tb); }       // slightly detuned: a little eerie
-    else if (v === 'bell') { part(f, t, .085, 2.4, tb); part(f * 2.76, t, .04, .6, tb); part(f * 5.4, t, .014, .25, tb); }      // glockenspiel
-    else { part(f, t, .09, 2.4, tb); part(f * 2.001, t, .011, 2.4, tb); }                                                     // music box
-  }
-  let nextNote = 0, lastIdx = 3;
-  function schedule() {
-    if (!ctx || ctx.state !== 'running' || !tb) return;
-    const th = T(), now = ctx.currentTime;
-    if (nextChord < now + 1) { pad(th.chords[chordI % th.chords.length], Math.max(nextChord, now + .05), th.len); chordI++; nextChord = Math.max(nextChord, now) + th.len; if (!nextNote) nextNote = now + 2; }
-    while (nextNote < now + 2.5) {
-      if (Math.random() < th.prob) { lastIdx = Math.max(0, Math.min(th.notes.length - 1, lastIdx + th.steps[Math.floor(Math.random() * th.steps.length)])); musicNote(th.notes[lastIdx], nextNote); }
-      nextNote += th.gaps[Math.floor(Math.random() * th.gaps.length)];
-    }
-    if (mode !== 'normal' && now > nextExtra) {                       // rare extras: a far-away bell toll (Halloween) / a faint sleigh-bell shimmer (Christmas)
-      if (mode === 'halloween') { part(98, now + .1, .1, 7, tb); part(98 * 2.4, now + .1, .03, 3, tb); nextExtra = now + 20 + Math.random() * 14; }
-      else { jingle(now + .1, 5, .028, tb); nextExtra = now + 9 + Math.random() * 8; }
-    }
-  }
-  function swapTheme() {                                              // crossfade to the tune of the new mode
-    const now = ctx.currentTime, old = tb, oldStops = tbStops;
-    if (old) { old.gain.cancelScheduledValues(now); old.gain.setTargetAtTime(0, now, .6); setTimeout(() => { oldStops.forEach(x => { try { x.stop(); } catch {} }); try { old.disconnect(); } catch {} }, 4500); }
-    tb = newBus(); chordI = 0; nextChord = now + .4; nextNote = 0; lastIdx = 3; nextExtra = now + 8; schedule();
-  }
-  function setMode(m) {
-    if (!THEMES[m] || m === mode) return;
-    mode = m; lastPlay = {};
-    if (ctx && musicTimer) swapTheme();                               // otherwise the right tune simply starts with the music
-  }
+  let mode = 'normal';
+  const players = {};
+  let active = null;
   const inGame = () => /^#\/game\/[^/]+\/[^/]+/.test(location.hash);      // actually playing a level: music goes quieter
-  function level() { return cfg.music ? (inGame() ? .35 : 1) * .5 : 0; }
-  function applyMusic(fade = 1.6) {
-    if (!ctx) return;
-    musicBus.gain.cancelScheduledValues(ctx.currentTime);
-    musicBus.gain.setTargetAtTime(level(), ctx.currentTime, fade / 3);
+  const targetVol = () => !cfg.music || !started || document.hidden ? 0 : (inGame() ? .2 : .5);
+
+  function playerFor(m) {
+    if (!TRACKS[m]) return null;
+    let a = players[m];
+    if (!a) {
+      a = new Audio();
+      a.preload = 'auto';
+      a.loop = true;
+      a.src = TRACKS[m];
+      a.volume = 0;
+      players[m] = a;
+    }
+    return a;
+  }
+  function fadeTo(a, to, ms, done) {
+    if (!a) return;
+    clearInterval(a._ft);
+    const from = a.volume, t0 = performance.now(), dur = Math.max(1, ms);
+    a._ft = setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / dur);
+      try { a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); } catch {}
+      if (k >= 1) { clearInterval(a._ft); a._ft = null; if (done) done(); }
+    }, 30);
+  }
+  function stopTrack(a, ms = 900) {
+    if (!a) return;
+    fadeTo(a, 0, ms, () => { try { a.pause(); } catch {} });
+  }
+  function playTheme(m = mode) {
+    const next = playerFor(m);
+    if (!next) return;
+    if (active && active !== next) stopTrack(active, 900);
+    active = next;
+    if (!cfg.music || !started || document.hidden) {
+      fadeTo(next, 0, 250, () => { try { next.pause(); } catch {} });
+      return;
+    }
+    if (next.paused) {
+      next.volume = 0;
+      const p = next.play();
+      if (p && p.catch) p.catch(() => {});
+    }
+    fadeTo(next, targetVol(), 1200);
   }
   function startMusic() {
-    if (!ctx || musicTimer) return;
-    tb = newBus(); nextChord = ctx.currentTime + .1; nextNote = 0; nextExtra = ctx.currentTime + 8; schedule();
-    musicTimer = setInterval(schedule, 600);
+    if (!active) active = playerFor(mode);
+    playTheme(mode);
+  }
+  function applyMusic(fade = 1.6) {
+    if (!active) return;
+    if (!cfg.music || !started || document.hidden) { stopTrack(active, Math.max(250, fade * 600)); return; }
+    if (active.paused) {
+      const p = active.play();
+      if (p && p.catch) p.catch(() => {});
+    }
+    fadeTo(active, targetVol(), Math.max(120, fade * 700));
+  }
+  function setMode(m) {
+    if (!TRACKS[m] || m === mode) return;
+    mode = m; lastPlay = {};
+    if (started) playTheme(mode);                                      // otherwise the right tune simply starts with the music
   }
 
   /* ---------- first touch starts everything ---------- */
   function unlock() {
-    boot(); if (!ctx) return;
+    boot();
     const go = () => {
       if (started) return; started = true;
       startMusic(); applyMusic(2.5);
       if (cfg.sfx && /^#?\/?$|^#\/(games)?$/.test(location.hash)) window.sfx('welcome');   // soft hello chime on the landing page
     };
-    ctx.state === 'running' ? go() : ctx.resume().then(go).catch(() => {});
+    if (ctx && ctx.state !== 'running') { try { ctx.resume().catch(() => {}); } catch {} }
+    go();
     ['pointerdown', 'keydown', 'touchstart'].forEach(e => removeEventListener(e, unlock, true));
   }
   ['pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, unlock, true));
   addEventListener('hashchange', () => applyMusic(1.2));
   document.addEventListener('visibilitychange', () => {            // no sound (and no battery use) while the tab is hidden
-    if (!ctx) return;
-    if (document.hidden) ctx.suspend(); else if (started) ctx.resume();
+    if (document.hidden) {
+      if (ctx) ctx.suspend();
+      if (active) { clearInterval(active._ft); active._ft = null; try { active.pause(); } catch {} }
+    } else if (started) {
+      if (ctx) ctx.resume();
+      if (cfg.music && active) { const p = active.play(); if (p && p.catch) p.catch(() => {}); applyMusic(.6); }
+    }
   });
 
   /* ---------- click sounds for everything (cards, cells, tiles, buttons) ---------- */
@@ -269,10 +248,13 @@
     b.addEventListener('click', ev => {
       ev.preventDefault(); ev.stopPropagation(); boot();
       const on = cfg.music || cfg.sfx; cfg.music = cfg.sfx = !on; save();
-      if (ctx) { sfxBus.gain.value = cfg.sfx ? .55 : 0; ctx.resume(); if (!started) { started = true; } startMusic(); applyMusic(1); }
+      if (!started) started = true;
+      if (ctx) { sfxBus.gain.value = cfg.sfx ? .55 : 0; ctx.resume(); }
+      if (cfg.music) startMusic(); else if (active) stopTrack(active, 400);
+      applyMusic(1);
       paintBtn(b); if (cfg.sfx) setTimeout(() => window.sfx('pick'), 30);
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountBtn); else mountBtn();
-  window.kkmSound = { get config() { return { ...cfg }; }, get mode() { return mode; }, get ready() { return !!(ctx && started && ctx.state === 'running'); }, setMode };
+  window.kkmSound = { get config() { return { ...cfg }; }, get mode() { return mode; }, get ready() { return !!(started && (!ctx || ctx.state === 'running')); }, setMode };
 })();
