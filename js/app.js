@@ -555,26 +555,63 @@ function route() {
 }
 addEventListener('hashchange', route);
 // mobile 3-dot menu
-const navBtn = $('#navBtn'), navEl = $('#nav');
+const navBtn = $('#navBtn'), navEl = $('#nav'), navExtra = $('#navExtra');
 function closeNav() {
   if (!navEl || !navEl.classList.contains('open')) return;
   navEl.classList.remove('open');
   navBtn.setAttribute('aria-expanded', 'false');
   navBtn.setAttribute('aria-label', 'Open menu');
 }
+function syncNavExtra() {
+  if (!navExtra) return;
+  const orig = { bell: $('#bellBtn'), admin: $('#adminBtn'), search: $('#searchBtn'), sound: $('#sfxBtn'), install: $('#installBtn'), auth: $('#loginBtn') };
+  const show = (key, on) => { const el = navExtra.querySelector(`[data-nav="${key}"]`); if (el) el.hidden = !on; };
+  show('bell', !!(orig.bell && !orig.bell.hidden));
+  show('admin', !!(orig.admin && !orig.admin.hidden));
+  show('search', true);
+  show('install', !!(orig.install && !orig.install.hidden));
+  show('sound', !!orig.sound);
+  show('auth', !!orig.auth);
+  const bellItem = navExtra.querySelector('[data-nav="bell"]');
+  if (bellItem) {
+    const n = orig.bell && orig.bell.classList.contains('has') ? orig.bell.dataset.n : '';
+    bellItem.textContent = n ? `Notifications (${n})` : 'Notifications';
+  }
+  const soundItem = navExtra.querySelector('[data-nav="sound"]');
+  if (soundItem) {
+    const c = window.kkmSound && kkmSound.config;
+    soundItem.textContent = c && (c.music || c.sfx) ? 'Sound: On' : 'Sound: Off';
+  }
+  const authItem = navExtra.querySelector('[data-nav="auth"]');
+  if (authItem && orig.auth) authItem.textContent = orig.auth.textContent || 'Log in';
+}
 if (navBtn && navEl) {
   navBtn.onclick = ev => {
     ev.preventDefault(); ev.stopPropagation();
     const open = !navEl.classList.contains('open');
+    if (open) syncNavExtra();
     navEl.classList.toggle('open', open);
     navBtn.setAttribute('aria-expanded', String(open));
     navBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   };
   navEl.addEventListener('click', ev => { if (ev.target.closest('a')) closeNav(); });
+  if (navExtra) navExtra.addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-nav]'); if (!btn) return;
+    const action = btn.dataset.nav;
+    const trigger = id => { const el = document.getElementById(id); closeNav(); if (el) el.click(); };
+    if (action === 'search') { closeNav(); location.hash = '#/leaderboard/search'; }
+    else if (action === 'admin') { closeNav(); location.hash = '#/admin'; }
+    else if (action === 'bell') trigger('bellBtn');
+    else if (action === 'install') trigger('installBtn');
+    else if (action === 'auth') trigger('loginBtn');
+    else if (action === 'sound') { const el = document.getElementById('sfxBtn'); closeNav(); if (el) el.click(); }
+  });
   document.addEventListener('click', ev => { if (!ev.target.closest('#nav') && !ev.target.closest('#navBtn')) closeNav(); });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeNav(); });
+  document.addEventListener('kkm:user', syncNavExtra);
   addEventListener('hashchange', closeNav);
   addEventListener('resize', () => { if (matchMedia('(min-width:1361px)').matches) closeNav(); });
+  setTimeout(syncNavExtra, 0);
 }
 // the admin switched the event (or the quests were reset): redraw the pages that show event content, without touching games or the scroll position
 document.addEventListener('kkm:event', () => {

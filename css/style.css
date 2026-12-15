@@ -1507,6 +1507,10 @@ html body{max-width:100%;overflow-x:hidden}
 .nav-btn svg{fill:none;stroke:currentColor;stroke:none}
 .nav-btn svg circle{fill:currentColor;stroke:none}
 .acct .btn{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-extra{display:none}
+.nav-act{display:flex;align-items:center;gap:.55rem;width:100%;padding:.7rem .85rem;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:.95rem;text-align:left;cursor:pointer}
+.nav-act:hover,.nav-act:focus-visible{background:rgba(120,140,255,.14)}
+.nav-act[hidden]{display:none}
 
 @media (max-width:1360px){
   .top{position:relative;flex-wrap:nowrap;gap:.55rem;max-width:100%;padding-left:max(3vw,env(safe-area-inset-left));padding-right:max(3vw,env(safe-area-inset-right))}
@@ -1527,6 +1531,13 @@ html body{max-width:100%;overflow-x:hidden}
   .acct .btn{padding:.3rem .7rem;font-size:.82rem}
   .top .ev-pill{font-size:.7rem;padding:.2rem .55rem}
   .card-fx::after{animation:none}
+}
+@media (max-width:640px){
+  .top .ev-pill{display:none}
+  .acct>.ico:not(.nav-btn),.acct>.btn{display:none!important}
+  .nav-btn{display:inline-flex!important}
+  .nav-extra{display:flex;flex-direction:column;gap:.15rem;margin-top:.35rem;padding-top:.45rem;border-top:1px solid rgba(255,255,255,.14)}
+  #nav .nav-act{font-size:.95rem}
 }
 @media (max-width:480px){
   .top{padding:calc(env(safe-area-inset-top) + .4rem) max(3vw,env(safe-area-inset-right)) .35rem max(3vw,env(safe-area-inset-left));gap:.35rem}
