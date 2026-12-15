@@ -43,11 +43,11 @@ const EVENT_QUESTS = {
     { id: 'h_pac', icon: '🍬', title: 'Trick or Ramen',  text: 'Score 2,500 in Ninja Ramen Rush.',  goal: 2500, reward: 200, ids: ['pac'], kind: 'best', unit: 'score', img: 'assets/event/halloween-ramen.png' },
   ] },
   christmas: { icon: '🎄', name: 'Christmas Event', bonus: { title: 'Christmas Spirit', text: 'Claim every Christmas quest to unlock the big bonus.', reward: 250 }, list: [
-    { id: 'x_any', icon: '🎅', title: "Santa's Helper",   text: 'Win 10 games, in any game.',        goal: 10,   reward: 150, any: true, img: 'assets/event/christmas-santa.svg' },
-    { id: 'x_mem', icon: '🎁', title: 'Gift Match',       text: 'Clear 3 Memory Match boards.',      goal: 3,    reward: 120, ids: ['mem'], unit: 'boards', img: 'assets/event/christmas-giftmatch.svg' },
-    { id: 'x_rps', icon: '⛄', title: 'Snowball Fight',   text: 'Win 5 Rock Paper Scissors rounds.', goal: 5,    reward: 100, ids: ['rps'], img: 'assets/event/christmas-snowball.svg' },
-    { id: 'x_puz', icon: '🧦', title: 'Gift Wrap Puzzle', text: 'Solve 3 Sliding Puzzles.',          goal: 3,    reward: 120, ids: ['puz'], unit: 'solves', img: 'assets/event/christmas-puzzle.svg' },
-    { id: 'x_pac', icon: '🦌', title: 'Reindeer Rush',    text: 'Score 2,500 in Ninja Ramen Rush.',  goal: 2500, reward: 200, ids: ['pac'], kind: 'best', unit: 'score', img: 'assets/event/christmas-reindeer.svg' },
+    { id: 'x_any', icon: '🎅', title: "Santa's Helper",   text: 'Win 10 games, in any game.',        goal: 10,   reward: 150, any: true, img: 'assets/event/xmasevent.png' },
+    { id: 'x_mem', icon: '🎁', title: 'Gift Match',       text: 'Clear 3 Memory Match boards.',      goal: 3,    reward: 120, ids: ['mem'], unit: 'boards', img: 'assets/event/xmasevent.png' },
+    { id: 'x_rps', icon: '⛄', title: 'Snowball Fight',   text: 'Win 5 Rock Paper Scissors rounds.', goal: 5,    reward: 100, ids: ['rps'], img: 'assets/event/xmasevent.png' },
+    { id: 'x_puz', icon: '🧦', title: 'Gift Wrap Puzzle', text: 'Solve 3 Sliding Puzzles.',          goal: 3,    reward: 120, ids: ['puz'], unit: 'solves', img: 'assets/event/xmasevent.png' },
+    { id: 'x_pac', icon: '🦌', title: 'Reindeer Rush',    text: 'Score 2,500 in Ninja Ramen Rush.',  goal: 2500, reward: 200, ids: ['pac'], kind: 'best', unit: 'score', img: 'assets/event/xmasevent.png' },
   ] },
 };
 const evMode = () => (window.kkmEvent ? kkmEvent.mode : 'normal');
@@ -554,6 +554,28 @@ function route() {
   scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
+// mobile 3-dot menu
+const navBtn = $('#navBtn'), navEl = $('#nav');
+function closeNav() {
+  if (!navEl || !navEl.classList.contains('open')) return;
+  navEl.classList.remove('open');
+  navBtn.setAttribute('aria-expanded', 'false');
+  navBtn.setAttribute('aria-label', 'Open menu');
+}
+if (navBtn && navEl) {
+  navBtn.onclick = ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    const open = !navEl.classList.contains('open');
+    navEl.classList.toggle('open', open);
+    navBtn.setAttribute('aria-expanded', String(open));
+    navBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  };
+  navEl.addEventListener('click', ev => { if (ev.target.closest('a')) closeNav(); });
+  document.addEventListener('click', ev => { if (!ev.target.closest('#nav') && !ev.target.closest('#navBtn')) closeNav(); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeNav(); });
+  addEventListener('hashchange', closeNav);
+  addEventListener('resize', () => { if (matchMedia('(min-width:1361px)').matches) closeNav(); });
+}
 // the admin switched the event (or the quests were reset): redraw the pages that show event content, without touching games or the scroll position
 document.addEventListener('kkm:event', () => {
   const seg = location.hash.replace(/^#\/?/, '').split('/')[0];

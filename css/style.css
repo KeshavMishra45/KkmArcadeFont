@@ -1430,16 +1430,14 @@ body.ev-halloween .card-fx{box-shadow:inset 0 0 0 1.5px rgba(255,154,60,.6),0 0 
 body.ev-halloween .card-fx::before{inset:0;border-radius:inherit;background:linear-gradient(125deg,transparent 34%,rgba(255,178,92,.28) 50%,transparent 66%);mix-blend-mode:screen;background-size:240% 100%;animation:fxSheen 5.5s linear infinite}
 body.ev-halloween .card-fx::after{inset:0;background:url("../assets/event/orn-pumpkin.svg") left 5px top 5px/23px 23px no-repeat,url("../assets/event/orn-candy-corn.svg") right 5px top 5px/18px 18px no-repeat,radial-gradient(circle at 22% 74%,rgba(255,188,104,.9) 0 1.8px,transparent 2.6px),radial-gradient(circle at 72% 48%,rgba(197,139,255,.9) 0 1.6px,transparent 2.4px),radial-gradient(circle at 48% 86%,rgba(255,214,140,.85) 0 1.4px,transparent 2.2px);filter:drop-shadow(0 0 6px rgba(255,146,50,.75));opacity:.95;animation:fxFloat 4.2s ease-in-out infinite alternate}
 
-/* christmas: piled snow, glowing fairy lights and gifts/candy canes */
+/* christmas: glowing fairy lights and gifts/candy canes */
 body.ev-christmas .card-fx{box-shadow:inset 0 0 0 1.5px rgba(190,235,255,.72),0 0 22px rgba(120,200,255,.45),0 0 34px rgba(255,255,255,.16),inset 0 0 16px rgba(255,255,255,.18);animation:fxGlow 4.6s ease-in-out infinite alternate}
-body.ev-christmas .card-fx::before{left:-6px;right:-6px;top:-8px;height:27px;background:url("../assets/event/orn-snow.svg") center/100% 100% no-repeat;filter:drop-shadow(0 2px 3px rgba(130,190,255,.55));animation:fxSnowBreathe 5s ease-in-out infinite alternate}
 body.ev-christmas .card-fx::after{left:0;right:0;top:0;height:100%;background-image:url("../assets/event/orn-gift.svg"),url("../assets/event/orn-candy.svg"),radial-gradient(circle,#ffd27a 0 2.5px,transparent 3.1px),radial-gradient(circle,#ff5d73 0 2.5px,transparent 3.1px),radial-gradient(circle,#63c6ff 0 2.5px,transparent 3.1px),linear-gradient(rgba(230,246,255,.72),rgba(230,246,255,.72));background-size:23px 23px,19px 19px,44px 16px,44px 16px,44px 16px,100% 1.5px;background-position:left 5px bottom 5px,right 5px bottom 5px,2px 17px,18px 19px,34px 17px,0 15px;background-repeat:no-repeat,no-repeat,repeat-x,repeat-x,repeat-x,no-repeat;filter:drop-shadow(0 0 4px rgba(255,232,155,.7));animation:fxTwinkle 3.2s ease-in-out infinite alternate}
 
 @keyframes fxGlow{from{opacity:.72;filter:brightness(.98)}to{opacity:1;filter:brightness(1.08)}}
 @keyframes fxSparkle{from{opacity:.25}to{opacity:.7}}
 @keyframes fxSheen{from{background-position:120% 0}to{background-position:-120% 0}}
 @keyframes fxTwinkle{from{opacity:.72}to{opacity:1}}
-@keyframes fxSnowBreathe{from{filter:drop-shadow(0 2px 3px rgba(130,190,255,.45)) brightness(.98)}to{filter:drop-shadow(0 2px 5px rgba(130,190,255,.65)) brightness(1.05)}}
 @keyframes fxFloat{from{transform:translateY(0)}to{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){
   .card-fx,.card-fx::before,.card-fx::after{animation:none!important}
@@ -1466,7 +1464,6 @@ body.ev-christmas .card-fx::after{left:0;right:0;top:0;height:100%;background-im
   .ev-banner .btn{padding:.35rem .8rem;font-size:.82rem}
   .cq-art.evq-art.has-img i{left:.5rem;top:.5rem;width:1.9rem;height:1.9rem;font-size:1.05rem}
   .cq-art.evq-art.has-img .cq-game{font-size:1.05rem}
-  body.ev-christmas .card-fx::before{left:-4px;right:-4px;top:-6px;height:21px}
   body.ev-christmas .card-fx::after{background-size:17px 17px,15px 15px,34px 14px,34px 14px,34px 14px,100% 1.4px;background-position:left 4px bottom 4px,right 4px bottom 4px,1px 14px,13px 16px,25px 14px,0 12px}
   body.ev-halloween .card-fx::after{background-size:18px 18px,15px 15px,auto,auto,auto;background-position:left 4px top 4px,right 4px top 4px,22% 74%,72% 48%,48% 86%}
   .card-fx::after{background-size:60px 76px,78px 98px,46px 62px}
@@ -1482,7 +1479,6 @@ body.ev-christmas .card-fx::after{left:0;right:0;top:0;height:100%;background-im
   .cq-art.evq-art.has-img .cq-game{font-size:.95rem;left:.55rem;bottom:.45rem}
   .cq-bonus{padding:.9rem 1rem;gap:.7rem}
   .cq-bonus .reward{margin-left:0}
-  body.ev-christmas .card-fx::before{height:18px;top:-5px}
   body.ev-christmas .card-fx::after{background-size:15px 15px,14px 14px,30px 13px,30px 13px,30px 13px,100% 1.3px;background-position:left 3px bottom 3px,right 3px bottom 3px,1px 13px,12px 15px,22px 13px,0 11px}
   body.ev-halloween .card-fx::after{background-size:16px 16px,14px 14px,auto,auto,auto;background-position:left 3px top 3px,right 3px top 3px,22% 74%,72% 48%,48% 86%}
 }
@@ -1492,7 +1488,6 @@ body.ev-christmas .card-fx::after{left:0;right:0;top:0;height:100%;background-im
   .grid .card .name{font-size:1.05rem}
   .evq-sec{padding:.65rem}
   .cq-art.evq-art.has-img{min-height:104px}
-  body.ev-christmas .card-fx::before{height:16px}
   body.ev-christmas .card-fx::after{background-size:13px 13px,12px 12px,26px 12px,26px 12px,26px 12px,100% 1.2px;background-position:left 3px bottom 3px,right 3px bottom 3px,1px 12px,10px 14px,19px 12px,0 10px}
 }
 
@@ -1501,4 +1496,54 @@ body.ev-christmas .cq .card-fx::after,body.ev-christmas .cq-bonus .card-fx::afte
 body.ev-halloween .cq .card-fx::after,body.ev-halloween .cq-bonus .card-fx::after{background-image:radial-gradient(circle at 22% 74%,rgba(255,188,104,.9) 0 1.8px,transparent 2.6px),radial-gradient(circle at 72% 48%,rgba(197,139,255,.9) 0 1.6px,transparent 2.4px),radial-gradient(circle at 48% 86%,rgba(255,214,140,.85) 0 1.4px,transparent 2.2px);background-size:auto,auto,auto;background-position:22% 74%,72% 48%,48% 86%;background-repeat:no-repeat}
 @media (max-width:640px){
   body.ev-christmas .cq .card-fx::after,body.ev-christmas .cq-bonus .card-fx::after{background-size:34px 14px,34px 14px,34px 14px,100% 1.4px;background-position:1px 14px,13px 16px,25px 14px,0 12px}
+}
+
+/* =====================================================================
+   MOBILE NAVIGATION: 3-dot menu instead of a horizontal scrolling bar
+   ===================================================================== */
+html{overflow-x:hidden}
+html body{max-width:100%;overflow-x:hidden}
+.nav-btn{display:none;padding:0;cursor:pointer;flex:none}
+.nav-btn svg{fill:none;stroke:currentColor;stroke:none}
+.nav-btn svg circle{fill:currentColor;stroke:none}
+.acct .btn{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media (max-width:1360px){
+  .top{position:relative;flex-wrap:nowrap;gap:.55rem;max-width:100%;padding-left:max(3vw,env(safe-area-inset-left));padding-right:max(3vw,env(safe-area-inset-right))}
+  .logo{flex:none}
+  .nav-btn{display:inline-flex}
+  #nav{display:none;position:absolute;top:calc(100% + 6px);left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));z-index:60;flex-direction:column;align-items:stretch;gap:.2rem;width:auto;margin:0;padding:.5rem;order:0;overflow:visible;font-size:.95rem;background:rgba(7,6,42,.97);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.55);backdrop-filter:blur(14px)}
+  #nav.open{display:flex}
+  #nav a{display:block;padding:.7rem .85rem;border-bottom:0;border-radius:10px;color:var(--ink);white-space:normal;font-size:.95rem}
+  #nav a:hover,#nav a:focus-visible{background:rgba(120,140,255,.14)}
+  #nav a.on{background:rgba(139,77,255,.22);border-bottom:0}
+  body.ev-halloween #nav{background:rgba(16,5,34,.97)}
+  body.ev-christmas #nav{background:rgba(7,14,48,.97)}
+  .acct{margin-left:auto;gap:.4rem;min-width:0}
+  .acct>*{min-width:0}
+  .acct .btn{max-width:min(34vw,160px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pts{padding:.28rem .6rem;font-size:.85rem}
+  .mini,.ico{width:32px;height:32px}
+  .acct .btn{padding:.3rem .7rem;font-size:.82rem}
+  .top .ev-pill{font-size:.7rem;padding:.2rem .55rem}
+  .card-fx::after{animation:none}
+}
+@media (max-width:480px){
+  .top{padding:calc(env(safe-area-inset-top) + .4rem) max(3vw,env(safe-area-inset-right)) .35rem max(3vw,env(safe-area-inset-left));gap:.35rem}
+  .top .ev-pill{display:none}
+  .logo-txt{font-size:1.35rem}
+  .logo-img{width:34px;height:34px}
+  .acct{gap:.32rem}
+  .acct .btn{max-width:min(30vw,120px)}
+  .pts{padding:.24rem .5rem;font-size:.8rem}
+  .pts .shk{margin-right:.2rem}
+  .mini,.ico{width:30px;height:30px}
+  .acct .btn{padding:.26rem .55rem;font-size:.78rem}
+  #nav{left:8px;right:8px;top:calc(100% + 4px)}
+}
+@media (max-width:380px){
+  .logo{gap:.35rem}
+  .logo-txt{font-size:1.2rem}
+  #searchBtn{display:none}
+  .acct .btn{max-width:34vw}
 }
