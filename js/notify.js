@@ -5,7 +5,7 @@
   const tz = () => -new Date().getTimezoneOffset();                     // minutes ahead of UTC (India = 330)
   const bell = document.getElementById('bellBtn');
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-  let state = { friends: [], incoming: [], outgoing: [] }, settings = { friendOnline: true, challenge: true }, pushOn = false, msg = '';
+  let state = { friends: [], incoming: [], outgoing: [] }, settings = { friendOnline: true, challenge: true, event: true }, pushOn = false, msg = '';
 
   const urlB64 = b => { const p = '='.repeat((4 - b.length % 4) % 4), s = (b + p).replace(/-/g, '+').replace(/_/g, '/'); return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
   const isIOSBrowser = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !(window.navigator.standalone === true);
@@ -65,7 +65,7 @@
     const perm = supported ? Notification.permission : 'unsupported';
     const status = !supported ? (isIOSBrowser() ? 'On iPhone/iPad: tap Share, then "Add to Home Screen", and open KKM Games from there to use notifications.' : 'This browser does not support notifications.')
       : perm === 'denied' ? 'Notifications are blocked for this site. Allow them in your browser settings.'
-      : pushOn ? 'Notifications are ON for this device.' : 'Get alerts when friends come online and before your daily challenges run out.';
+      : pushOn ? 'Notifications are ON for this device.' : 'Get alerts when friends come online, when new events start and before your daily challenges run out.';
     dlg.innerHTML = `
       <div class="fr-head"><h2>Friends &amp; alerts</h2><button class="btn ghost fr-x" data-x aria-label="Close">✕</button></div>
       <section class="fr-sec"><h3>Notifications</h3>
@@ -73,6 +73,7 @@
         ${supported && perm !== 'denied' ? `<button class="btn" data-push>${pushOn ? 'Turn off on this device' : 'Turn on notifications'}</button>` : ''}
         <label class="fr-chk"><input type="checkbox" data-set="friendOnline" ${settings.friendOnline ? 'checked' : ''}> A friend comes online</label>
         <label class="fr-chk"><input type="checkbox" data-set="challenge" ${settings.challenge ? 'checked' : ''}> Daily challenge reminder (10 PM, if unfinished)</label>
+        <label class="fr-chk"><input type="checkbox" data-set="event" ${settings.event !== false ? 'checked' : ''}> New events start</label>
         ${pushOn ? '<p class="small"><a href="#" data-test>Send a test notification</a></p>' : ''}
       </section>
       <section class="fr-sec"><h3>Friends</h3>
