@@ -19,6 +19,24 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
   let ready = false, fxMode = null;
   const html = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const EVENT_NOTICE = {
+    halloween: { title: '🎃 Halloween Event has started!', body: 'Spooky theme, eerie music and special Halloween quests are live. Tap to see the quests and bonus points!' },
+    christmas: { title: '🎄 Christmas Event has started!', body: 'Snowy theme, festive music and special Christmas quests are live. Tap to see the quests and bonus points!' },
+  };
+  function notifyEventLocal(mode) {
+    const meta = EVENT_NOTICE[mode]; if (!meta || !('Notification' in window)) return;
+    const tag = `event-${mode}-${state.season || 1}`;
+    const opts = { body: meta.body, icon: 'icons/icon-192.png', badge: 'icons/favicon-48.png', tag, data: { url: './index.html#/challenge' } };
+    const show = () => {
+      if (Notification.permission !== 'granted') return;
+      const sw = navigator.serviceWorker;
+      if (sw && sw.ready) sw.ready.then(r => r.showNotification(meta.title, opts)).catch(() => { try { new Notification(meta.title, opts); } catch {} });
+      else { try { new Notification(meta.title, opts); } catch {} }
+      if (window.kkmEnablePush) window.kkmEnablePush().catch(() => {});
+    };
+    if (Notification.permission === 'granted') show();
+    else if (Notification.permission === 'default') Notification.requestPermission().then(p => { if (p === 'granted') show(); }).catch(() => {});
+  }
 
   /* ---------- floating effects ---------- */
   const svgURI = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
@@ -80,7 +98,11 @@
     if (fxMode !== mode) { fxMode = mode; buildFx(mode); }
     const p = pill(); if (p) { p.hidden = mode === 'normal'; p.textContent = `${m.icon} ${m.label}`; p.title = `${m.label} event is on. Tap to see the event quests.`; }
     if (window.kkmSound && kkmSound.setMode) kkmSound.setMode(mode);
-    if (announce) { splash(mode); if (window.kkmSound && kkmSound.ready) window.sfx('eventStart'); }
+    if (announce) {
+      splash(mode);
+      if (window.kkmSound && kkmSound.ready) window.sfx('eventStart');
+      if (mode !== 'normal') notifyEventLocal(mode);
+    }
     document.dispatchEvent(new CustomEvent('kkm:event', { detail: Object.assign({ announce: !!announce }, state) }));
   }
 
@@ -103,7 +125,11 @@
     try {
       const prev = state.mode, d = await api.put('/api/admin/event', { mode, restart: restart === true });
       ready = true; set(d, false);
-      if (prev !== state.mode) { splash(state.mode); if (window.kkmSound && kkmSound.ready) window.sfx('eventStart'); }
+      if (prev !== state.mode) {
+        splash(state.mode);
+        if (window.kkmSound && kkmSound.ready) window.sfx('eventStart');
+        if (state.mode !== 'normal') notifyEventLocal(state.mode);
+      }
       return d;
     }
     finally { busy = false; }

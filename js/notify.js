@@ -30,6 +30,7 @@
     const sub = await currentSub();
     if (sub) { await api.post('/api/notify/unsubscribe', { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
   }
+  window.kkmEnablePush = () => enablePush();
 
   // called by app.js right before logout: stop this device getting the old player's notifications
   window.kkmPushLogout = async () => {
